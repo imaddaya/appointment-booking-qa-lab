@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { Icon } from "./icons";
 type User = { id: number; name: string; email: string; role: string };
 type Service = {
   id: number;
@@ -27,6 +28,13 @@ const dateTime = (value: string) =>
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
+const cairoDate = (value: Date) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(value);
 function App() {
   const [token, setToken] = useState(
       localStorage.getItem("slotdesk-token") || "",
@@ -34,6 +42,7 @@ function App() {
     [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("a@example.test"),
     [password, setPassword] = useState(""),
+    [showPassword, setShowPassword] = useState(false),
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -59,6 +68,7 @@ function App() {
     [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
   const cancelDialog = useRef<HTMLDialogElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
+  const summaryPanel = useRef<HTMLElement>(null);
   useEffect(() => {
     const dialog = cancelDialog.current;
     if (cancelTarget && dialog) {
@@ -198,24 +208,50 @@ function App() {
     setEditing(null);
     setConfirmation(false);
     setCancelTarget(null);
+    setSlot(null);
+  }
+  function shiftDay(amount: number) {
+    const next = new Date((day || cairoDate(new Date())) + "T12:00:00Z");
+    next.setUTCDate(next.getUTCDate() + amount);
+    setDay(next.toISOString().slice(0, 10));
+    setSlot(null);
+    setConfirmation(false);
   }
   const chosen = slots.find((s) => s.id === slot),
     chosenService = services.find((s) => s.id === service),
-    chosenProvider = providers.find((p) => p.id === provider);
+    chosenProvider = providers.find((p) => p.id === provider),
+    visibleSlots = slots.filter((s) => !day || s.date === day),
+    hasFilters =
+      status !== "all" ||
+      (tab === "staff" ? !!staffProvider || !!staffDay : period !== "upcoming");
   return (
-    <main>
+    <main id="top" className={user ? "app-shell" : "auth-shell"}>
       <header>
         <a className="brand" href="#top">
-          <span aria-hidden="true">
-            s<span>•</span>
+          <span className="brand-mark">
+            <Icon name="calendar" />
           </span>
           SlotDesk
         </a>
-        <span className="local">FICTIONAL SERVICE APPOINTMENTS</span>
+        <span className="local">
+          <span /> Demo workspace
+        </span>
         {user && (
           <div className="account">
-            <span>
-              {user.name} · {user.role}
+            <span className="avatar" aria-hidden="true">
+              {user.name
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .slice(0, 2)}
+            </span>
+            <span className="account-name">
+              {user.name}
+              <small>
+                {user.role === "staff"
+                  ? "Staff workspace"
+                  : "Personal workspace"}
+              </small>
             </span>
             <button
               className="quiet"
@@ -227,9 +263,25 @@ function App() {
                   setToken("");
                   setUser(null);
                   setPassword("");
+                  setShowPassword(false);
+                  setPeriod("upcoming");
+                  setStatus("all");
+                  setStaffProvider("");
+                  setStaffDay("");
+                  setPage(1);
+                  setDay("");
+                  setSlot(null);
+                  setEditing(null);
+                  setConfirmation(false);
+                  setItems([]);
+                  setSlots([]);
+                  setTotal(0);
+                  setService(1);
+                  setProvider(1);
                 })
               }
             >
+              <Icon name="logout" />
               Sign out
             </button>
           </div>
@@ -237,21 +289,42 @@ function App() {
       </header>
       {!user ? (
         <section className="login">
-          <div>
-            <span className="eyebrow">A LITTLE TIME, WELL BOOKED.</span>
+          <div className="login-story">
+            <span className="eyebrow">A LITTLE TIME, WELL BOOKED</span>
             <h1>
-              Your next appointment,
+              Your appointments.
               <br />
-              <em>without the back-and-forth.</em>
+              <em>A little simpler.</em>
             </h1>
             <p>
-              Book a fictional service, manage your plans and explore a
-              carefully tested scheduling workflow.
+              Find a time that works, keep track of your plans, and make changes
+              when life happens.
             </p>
             <div className="principles">
-              <span>30-minute appointments</span>
-              <span>Africa/Cairo timezone</span>
-              <span>Synthetic demo accounts</span>
+              <div>
+                <Icon name="calendar" />
+                <span>
+                  <strong>Book with confidence</strong>
+                  <small>Choose your service, provider and time.</small>
+                </span>
+              </div>
+              <div>
+                <Icon name="refresh" />
+                <span>
+                  <strong>Plans change. That’s fine.</strong>
+                  <small>Reschedule or cancel in a few clicks.</small>
+                </span>
+              </div>
+              <div>
+                <Icon name="list" />
+                <span>
+                  <strong>Everything in one place</strong>
+                  <small>Your appointments, always easy to find.</small>
+                </span>
+              </div>
+            </div>
+            <div className="demo-note">
+              <span /> A local demo with fictional services
             </div>
           </div>
           <form
@@ -270,12 +343,9 @@ function App() {
               });
             }}
           >
-            <span className="eyebrow">WELCOME TO SLOTDESK</span>
+            <span className="eyebrow">LET’S GET YOU STARTED</span>
             <h2>Sign in to your workspace</h2>
-            <p>
-              Pick a local demo account, then enter the password generated by
-              setup.
-            </p>
+            <p>Choose a demo account and enter your local password.</p>
             <label>
               Email
               <select
@@ -294,75 +364,109 @@ function App() {
                 </option>
               </select>
             </label>
-            <label>
-              Password
+            <label htmlFor="password">Password</label>
+            <div className="password-field">
               <input
-                type="password"
+                id="password"
+                aria-label="Password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-            </label>
+              <button
+                type="button"
+                className="password-toggle"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                <Icon name={showPassword ? "eyeOff" : "eye"} />
+              </button>
+            </div>
             {error && (
               <p role="alert" className="error">
                 {error}
               </p>
             )}
-            <button disabled={busy || loading}>
+            <button className="sign-in" disabled={busy || loading}>
               {busy ? "Signing in…" : "Sign in"}
+              <Icon name="arrow" />
             </button>
-            <small>
-              Find your local password in .env → DEMO_PASSWORD. No real customer
-              data or payments.
-            </small>
+            <details className="login-help">
+              <summary>Where do I find the password?</summary>
+              <p>
+                Open the <code>.env</code> file in your project folder. Copy the
+                value after <code>DEMO_PASSWORD=</code> and paste it above. All
+                three demo accounts use that password.
+              </p>
+            </details>
+            <p className="auth-footnote">
+              <Icon name="person" /> Customer A, Customer B or Staff — pick a
+              view to explore.
+            </p>
           </form>
         </section>
       ) : (
         <>
           <div className="hero">
             <div>
-              <span className="eyebrow">YOUR TIME, YOUR WAY</span>
+              <span className="eyebrow">
+                {user.role === "staff" ? "TEAM WORKSPACE" : "YOUR WORKSPACE"}{" "}
+                <span className="breadcrumb-divider">/</span> APPOINTMENTS
+              </span>
               <h1>
                 {tab === "book"
                   ? editing
-                    ? "A better time for your plans."
-                    : "Make room for what matters."
+                    ? "Let’s find a better time."
+                    : "Book your next appointment."
                   : tab === "staff"
-                    ? "A clear view of the day."
-                    : "Your plans, all in one place."}
+                    ? "Your team’s schedule."
+                    : "Your appointments."}
               </h1>
               <p>
-                Every appointment is 30 minutes. All times are shown in{" "}
-                <strong>Africa/Cairo</strong>.
+                {tab === "book"
+                  ? "Choose a service and a time that works for you. "
+                  : "Keep your plans organised, one appointment at a time. "}
+                All times are shown in <strong>Africa/Cairo</strong>.
               </p>
             </div>
-            <span className="seal">
-              SLOT
-              <br />
-              <b>30</b>
-              <br />
-              MINUTES
-            </span>
+            <div className="duration-note">
+              <Icon name="clock" />
+              <span>
+                <strong>30-minute sessions</strong>
+                <small>Simple plans. Clear timings.</small>
+              </span>
+            </div>
           </div>
           <nav aria-label="Main navigation">
             {user.role === "customer" ? (
               <>
                 <button
                   className={tab === "book" ? "active" : ""}
+                  aria-current={tab === "book" ? "page" : undefined}
                   onClick={() => navigate("book")}
                 >
+                  <Icon name="calendar" />
                   Book an appointment
                 </button>
                 <button
                   className={tab === "mine" ? "active" : ""}
+                  aria-current={tab === "mine" ? "page" : undefined}
                   onClick={() => navigate("mine")}
                 >
+                  <Icon name="list" />
                   My appointments
                 </button>
               </>
             ) : (
-              <button className="active" onClick={() => navigate("staff")}>
+              <button
+                className="active"
+                aria-current="page"
+                onClick={() => navigate("staff")}
+              >
+                <Icon name="list" />
                 Staff schedule
               </button>
             )}
@@ -378,7 +482,10 @@ function App() {
                   setRefresh((r) => r + 1);
                 }}
               >
-                Refresh availability
+                <Icon name="refresh" />{" "}
+                {tab === "book"
+                  ? "Refresh availability"
+                  : "Refresh appointments"}
               </button>
             </div>
           )}
@@ -393,18 +500,27 @@ function App() {
           )}
           {tab === "book" ? (
             <div className="booking-layout">
-              <section>
+              <section
+                className="booking-panel"
+                aria-label="Appointment selection"
+              >
                 <div className="section-title">
-                  <span>01</span>
+                  <span className="section-icon">
+                    <Icon name="calendar" />
+                  </span>
                   <div>
-                    <span className="eyebrow">CHOOSE WHAT WORKS</span>
+                    <span className="eyebrow">STEP 01 · THE DETAILS</span>
                     <h2>
                       {editing
                         ? "Reschedule appointment"
-                        : "Find your appointment"}
+                        : "Choose your service"}
                     </h2>
                   </div>
                 </div>
+                <p className="service-description">
+                  {chosenService?.description ||
+                    "Select a service and a provider to see available times."}
+                </p>
                 <div className="fields">
                   <label>
                     Service
@@ -450,46 +566,79 @@ function App() {
                         ))}
                     </select>
                   </label>
-                  <label>
-                    Date
-                    <input
-                      type="date"
-                      required
-                      value={day}
-                      onChange={(e) => {
-                        setDay(e.target.value);
-                        setSlot(null);
-                        setConfirmation(false);
-                      }}
-                    />
-                  </label>
+                  <div className="date-field">
+                    <label htmlFor="booking-date">Date</label>
+                    <div className="date-controls">
+                      <button
+                        className="quiet icon-button"
+                        aria-label="Previous date"
+                        disabled={!day || day <= cairoDate(new Date())}
+                        onClick={() => shiftDay(-1)}
+                      >
+                        <Icon name="chevronLeft" />
+                      </button>
+                      <input
+                        id="booking-date"
+                        aria-label="Date"
+                        type="date"
+                        required
+                        value={day}
+                        onChange={(e) => {
+                          setDay(e.target.value);
+                          setSlot(null);
+                          setConfirmation(false);
+                        }}
+                      />
+                      <button
+                        className="quiet icon-button"
+                        aria-label="Next date"
+                        onClick={() => shiftDay(1)}
+                      >
+                        <Icon name="chevronRight" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <h3>
-                  Available times <small>Africa/Cairo</small>
-                </h3>
+                <div className="availability-heading">
+                  <div>
+                    <span className="eyebrow">STEP 02 · PICK A TIME</span>
+                    <h3>Available times</h3>
+                  </div>
+                  <span className="availability-count">
+                    {loading ? "Updating…" : `${visibleSlots.length} available`}
+                  </span>
+                </div>
                 {loading ? (
                   <p role="status">Loading availability…</p>
-                ) : slots.length ? (
+                ) : visibleSlots.length ? (
                   <div className="slots">
-                    {slots
-                      .filter((s) => !day || s.date === day)
-                      .map((s) => (
-                        <button
-                          key={s.id}
-                          className={slot === s.id ? "selected" : ""}
-                          aria-pressed={slot === s.id}
-                          onClick={() => {
-                            setSlot(s.id);
-                            setConfirmation(false);
-                          }}
-                        >
-                          {new Intl.DateTimeFormat("en-GB", {
-                            timeZone: "Africa/Cairo",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          }).format(new Date(s.starts_at))}
-                        </button>
-                      ))}
+                    {visibleSlots.map((s) => (
+                      <button
+                        key={s.id}
+                        className={slot === s.id ? "selected" : ""}
+                        aria-pressed={slot === s.id}
+                        onClick={() => {
+                          setSlot(s.id);
+                          setConfirmation(false);
+                          if (window.matchMedia("(max-width: 760px)").matches) {
+                            summaryPanel.current?.scrollIntoView({
+                              behavior: window.matchMedia(
+                                "(prefers-reduced-motion: reduce)",
+                              ).matches
+                                ? "auto"
+                                : "smooth",
+                              block: "start",
+                            });
+                          }
+                        }}
+                      >
+                        {new Intl.DateTimeFormat("en-GB", {
+                          timeZone: "Africa/Cairo",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }).format(new Date(s.starts_at))}
+                      </button>
+                    ))}
                   </div>
                 ) : (
                   <div className="empty">
@@ -497,6 +646,10 @@ function App() {
                     provider.
                   </div>
                 )}
+                <p className="slot-hint">
+                  <Icon name="clock" /> Each session lasts 30 minutes ·
+                  Africa/Cairo
+                </p>
                 {editing && (
                   <button
                     className="quiet"
@@ -510,108 +663,138 @@ function App() {
                   </button>
                 )}
               </section>
-              <aside className="summary">
-                <span className="eyebrow">BEFORE YOU CONFIRM</span>
-                <h2>Your appointment</h2>
-                <dl>
-                  <dt>Service</dt>
-                  <dd>{chosenService?.name || "Choose a service"}</dd>
-                  <dt>Provider</dt>
-                  <dd>{chosenProvider?.name || "Choose a provider"}</dd>
-                  <dt>When</dt>
-                  <dd>
-                    {chosen
-                      ? dateTime(chosen.starts_at)
-                      : "Choose an available time"}
-                  </dd>
-                  <dt>Duration / timezone</dt>
-                  <dd>30 minutes · Africa/Cairo</dd>
-                </dl>
-                <p>
-                  {editing
-                    ? "Your old appointment stays reserved until this change succeeds."
-                    : "Review these details. The time is reserved only after confirmation."}
-                </p>
-                {!confirmation ? (
-                  <button
-                    disabled={!chosen || busy || loading}
-                    onClick={() => setConfirmation(true)}
-                  >
-                    Review appointment
-                  </button>
-                ) : (
-                  <div>
-                    <p>
-                      <strong>Ready to confirm?</strong> Your selection is shown
-                      above.
-                    </p>
+              <aside
+                className="summary"
+                ref={summaryPanel}
+                aria-label="Your appointment summary"
+              >
+                <div className="summary-heading">
+                  <span className="eyebrow">STEP 03 · REVIEW & BOOK</span>
+                  <h2>Your appointment</h2>
+                  <span className="reservation-note">
+                    <span />{" "}
+                    {confirmation ? "Ready to confirm" : "Not reserved yet"}
+                  </span>
+                </div>
+                <div className="summary-body">
+                  <dl>
+                    <dt>Service</dt>
+                    <dd>{chosenService?.name || "Choose a service"}</dd>
+                    <dt>Provider</dt>
+                    <dd>{chosenProvider?.name || "Choose a provider"}</dd>
+                    <dt>Date & time</dt>
+                    <dd>
+                      {chosen
+                        ? dateTime(chosen.starts_at)
+                        : "Choose an available time"}
+                    </dd>
+                    <dt>Duration / timezone</dt>
+                    <dd>30 minutes · Africa/Cairo</dd>
+                  </dl>
+                  <p>
+                    {editing
+                      ? "Your old appointment stays reserved until this change succeeds."
+                      : chosen
+                        ? "Your time is selected. Review the details before confirming."
+                        : "Select an available time to continue."}
+                  </p>
+                  {!confirmation ? (
                     <button
-                      disabled={busy || !chosen}
-                      onClick={() =>
-                        void action(async () => {
-                          try {
-                            const result = await api(
-                              editing
-                                ? `/appointments/${editing.id}/reschedule`
-                                : "/appointments",
-                              {
-                                method: "POST",
-                                body: JSON.stringify(
-                                  editing
-                                    ? { slot_id: slot }
-                                    : { service_id: service, slot_id: slot },
-                                ),
-                              },
-                            );
-                            setMessage(
-                              `Appointment #${result.id} ${editing ? "rescheduled" : "confirmed"} for ${dateTime(result.starts_at)} · Africa/Cairo.`,
-                            );
-                            setEditing(null);
-                            setSlot(null);
-                            setConfirmation(false);
-                            setTab("mine");
-                            setPeriod("upcoming");
-                            setStatus("confirmed");
-                            setPage(1);
-                            setRefresh((r) => r + 1);
-                          } catch (e) {
-                            setConfirmation(false);
-                            setSlot(null);
-                            setRefresh((r) => r + 1);
-                            throw e;
-                          }
-                        })
-                      }
+                      disabled={!chosen || busy || loading}
+                      onClick={() => setConfirmation(true)}
                     >
-                      {busy
-                        ? "Saving…"
-                        : editing
-                          ? "Confirm reschedule"
-                          : "Confirm booking"}
+                      Review appointment
+                      <Icon name="arrow" />
                     </button>
-                    <button
-                      className="quiet"
-                      disabled={busy}
-                      onClick={() => setConfirmation(false)}
-                    >
-                      Back to selection
-                    </button>
+                  ) : (
+                    <div>
+                      <p>
+                        <strong>Ready to confirm?</strong> Your selection is
+                        shown above.
+                      </p>
+                      <button
+                        disabled={busy || !chosen}
+                        onClick={() =>
+                          void action(async () => {
+                            try {
+                              const result = await api(
+                                editing
+                                  ? `/appointments/${editing.id}/reschedule`
+                                  : "/appointments",
+                                {
+                                  method: "POST",
+                                  body: JSON.stringify(
+                                    editing
+                                      ? { slot_id: slot }
+                                      : { service_id: service, slot_id: slot },
+                                  ),
+                                },
+                              );
+                              setMessage(
+                                `Appointment #${result.id} ${editing ? "rescheduled" : "confirmed"} for ${dateTime(result.starts_at)} · Africa/Cairo.`,
+                              );
+                              setEditing(null);
+                              setSlot(null);
+                              setConfirmation(false);
+                              setTab("mine");
+                              setPeriod("upcoming");
+                              setStatus("confirmed");
+                              setPage(1);
+                              setRefresh((r) => r + 1);
+                            } catch (e) {
+                              setConfirmation(false);
+                              setSlot(null);
+                              setRefresh((r) => r + 1);
+                              throw e;
+                            }
+                          })
+                        }
+                      >
+                        {busy
+                          ? "Saving…"
+                          : editing
+                            ? "Confirm reschedule"
+                            : "Confirm booking"}
+                      </button>
+                      <button
+                        className="quiet"
+                        disabled={busy}
+                        onClick={() => setConfirmation(false)}
+                      >
+                        Back to selection
+                      </button>
+                    </div>
+                  )}
+                  <div className="summary-footnote">
+                    <Icon name="check" /> You can reschedule or cancel later.
                   </div>
-                )}
+                </div>
               </aside>
             </div>
           ) : (
-            <section>
+            <section className="list-panel">
               <div className="section-title">
-                <span>{tab === "staff" ? "03" : "02"}</span>
+                <span className="section-icon">
+                  <Icon name="list" />
+                </span>
                 <div>
-                  <span className="eyebrow">A LITTLE MORE ORGANISED</span>
+                  <span className="eyebrow">
+                    {tab === "staff"
+                      ? "THE BIG PICTURE"
+                      : "YOUR SAVED BOOKINGS"}
+                  </span>
                   <h2>
                     {tab === "staff" ? "Staff schedule" : "My appointments"}
                   </h2>
                 </div>
                 <span className="count">{total} matching appointments</span>
               </div>
+              <p className="list-description">
+                {tab === "staff"
+                  ? "Filter the schedule by provider, date or status."
+                  : "View your bookings or make a change. Most recently booked first."}{" "}
+                Up to 5 appointments per page.
+              </p>
               <div className="filters">
                 {tab !== "staff" && (
                   <label>
@@ -630,6 +813,7 @@ function App() {
                     </select>
                   </label>
                 )}
+
                 <label>
                   Status
                   <select
@@ -678,26 +862,64 @@ function App() {
                     </label>
                   </>
                 )}
+                {hasFilters && (
+                  <button
+                    className="quiet clear-filters"
+                    onClick={() => {
+                      setPeriod("upcoming");
+                      setStatus("all");
+                      setStaffProvider("");
+                      setStaffDay("");
+                      setPage(1);
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
               </div>
               {loading ? (
                 <p role="status">Loading appointments…</p>
               ) : !items.length ? (
                 <div className="empty">
-                  No appointments match these filters.
+                  <span className="empty-icon">
+                    <Icon name="calendar" />
+                  </span>
+                  <p>No appointments match these filters.</p>
+                  <small>
+                    {hasFilters
+                      ? "Try clearing your filters to see more appointments."
+                      : "When you make a booking, you’ll find it here."}
+                  </small>
+                  {user.role === "customer" && !hasFilters && (
+                    <button className="quiet" onClick={() => navigate("book")}>
+                      Find a time <Icon name="arrow" />
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="appointments">
                   {items.map((a) => (
                     <article key={a.id} data-testid={`appointment-${a.id}`}>
                       <span className="appointment-icon" aria-hidden="true">
+                        <small>
+                          {new Intl.DateTimeFormat("en-GB", {
+                            timeZone: "Africa/Cairo",
+                            month: "short",
+                          }).format(new Date(a.starts_at))}
+                        </small>
                         {new Intl.DateTimeFormat("en-GB", {
                           timeZone: "Africa/Cairo",
                           day: "2-digit",
                         }).format(new Date(a.starts_at))}
                       </span>
-                      <div>
-                        <span className={"status " + a.status}>{a.status}</span>
-                        <h3>{a.service}</h3>
+                      <div className="appointment-content">
+                        <div className="appointment-title">
+                          <h3>{a.service}</h3>
+                          <span className="reference">#{a.id}</span>
+                          <span className={"status " + a.status}>
+                            {a.status}
+                          </span>
+                        </div>
                         <p>
                           {dateTime(a.starts_at)} · Africa/Cairo
                           <br />
