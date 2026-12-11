@@ -1,0 +1,69 @@
+# Observed verification
+
+This record distinguishes executed checks from external prerequisites. The available non-device suites pass locally. Actual Android device execution and Jira import remain pending; the entire selected target stack is therefore not yet fully verified.
+
+## Local source and environment
+
+- Final local run completed: **2026-12-11 22:31:40 Africa/Cairo** (20:31:40 UTC).
+- Tested application/QA source: [`e613e01b4f12acd04da3466f2d2a2d10aa79ff76`](https://github.com/imaddaya/appointment-booking-qa-lab/commit/e613e01b4f12acd04da3466f2d2a2d10aa79ff76). Its local metadata reports `dirty:true` because this verification document was still a draft; the application/QA sources were committed. [Sanitized local result](evidence/local-verification.json). An earlier full run on `0e372e3` also passed with `dirty:false`; hosted CI then tested the final source in a fresh checkout.
+- Host: Windows, Intel Core i5-13420H, 12 logical CPUs, 16 GB RAM; Docker Desktop Linux containers. No production capacity or security-audit claim.
+- Observed tools: Node **24.21.0**, npm **11.19.0**, Python **3.13.18**, PostgreSQL **17.10**, pytest **8.4.2**, Ruff **0.14.4**, Postman CLI **1.97.2**, Playwright **1.56.1**, k6 **2.4.0** (`dd9395906d`), Appium **4.1.0**, UiAutomator2 **10.8.1**, WebdriverIO **10.1.0**. Application dependencies and image digests are pinned in the committed manifests/lockfiles/Compose configuration.
+- Application: http://127.0.0.1:5187; API/docs: http://127.0.0.1:8187/docs. QA: 5188/8188 and dedicated `slotdesk_test`. PostgreSQL remains internal.
+
+## Executed checks
+
+Command: `npm run verify` (PowerShell, repository root). This builds the app, applies migrations/seed and starts both demo/QA stacks before executing the suites. The command exited **0** on the source above. Individual commands are in [TESTING.md](TESTING.md).
+
+| Check | Actual outcome | Evidence |
+|---|---|---|
+| TypeScript/build and Prettier | Passed | Frontend build and current code/config format checks. |
+| Backend Ruff | Passed | Source/tests/migrations lint and format. |
+| pytest / real PostgreSQL | **9 passed**, 1 dependency deprecation warning | B01–B09; race returns one 201/one 409 and verifies one active row; B05 checks old reservation after failed reschedule. B09 explicitly controls the database-failure boundary. |
+| Postman CLI | **19 requests, 22 assertions, 0 failed** | Actual installed CLI collection run, runtime tokens/IDs, local environment; no Postman cloud login/upload. |
+| Playwright | **24 passed, 0 failed, 0 retries** (32.0 seconds) | W01–W08 × Chromium, Firefox, Pixel 7 viewport emulation. Native dialog focus/Escape, persisted booking, filter/page regression, real competing customer, controlled outage/latency and revoked session. Browser timezone America/Los_Angeles; Cairo times checked explicitly. |
+| SQL | Passed | Q01/Q02 return no violations and raise on failure; Q03 shows UTC/Cairo instants; Q04 inspects released slots. B04/B05 assert release/atomic preservation at the relevant transaction boundaries. |
+| k6 smoke/read/contention | Passed | Measured results below; thresholds enforced by k6, not by weakening expected statuses globally. |
+| Visual inspection | Executed | Real desktop/phone PNGs inspected; [E01](../qa/manual/exploratory-charters.md). Capture script makes no bookings. |
+| Appium preparation | Driver registered; client TypeScript check passed | Local UiAutomator2 driver installation and `tsc --noEmit` on qa/mobile/booking.ts. No device session claimed. |
+| Manual case files / Jira CSV | CSV parses: 14 cases and 2 observed defects | Most manual cases designed, not manually executed; see explicit per-case status. |
+
+Raw local outputs are ignored under `.local/`: `verify-artifacts.log`, `verification.json`, `past-filter-red.log`, `mobile-preflight.log`, `k6-*.json` and browser failure traces/screenshots. Do not publish traces or runtime Postman environments: login traffic can contain local credentials. Performance reports whitelist **metrics only** and omit k6 setup tokens. Tracked files were checked against the generated local password before publication.
+
+## Local performance experiment
+
+The fixture contains **2 services, 3 providers and 378 predefined slots**. After the local development/verification sequence, QA held 267 appointment records (257 cancelled, 10 confirmed historical investigation records). These are separate from the clean interactive demo, which was queried and has **0 appointments**; retained QA history means this is a small local experiment, not a controlled capacity benchmark. Backend pytest fixtures clean only their own records.
+
+| Scenario | Load | Actual result |
+|---|---|---|
+| Smoke reads | 1 VU, 3 seconds | 44 HTTP requests including login/logout; p95 **18.48 ms**; **13.44 requests/s**; unexpected failure rate **0%**. |
+| Nominal reads | 5 VUs, 30 seconds | 1,733 HTTP requests including login/logout; average **19.97 ms**, p95 **53.50 ms**; **57.34 requests/s**; unexpected failure rate **0%**. |
+| Separate contention | 2 VUs, 2 booking attempts | Exactly **1 success (201)** and **1 expected conflict (409)**; checks 100%; 7 total HTTP requests including setup/cleanup. |
+
+Budgets: read p95 <1,000 ms, unexpected failures <1%, successful checks >99%. These deliberately modest learning budgets catch obvious local regressions. Nominal requests do not accept 409; only the separate booking call classifies its expected conflict. The pytest barrier race is the stronger synchronized concurrency test. No external site was load tested.
+
+## Publication and hosted checks
+
+Repository: [imaddaya/appointment-booking-qa-lab](https://github.com/imaddaya/appointment-booking-qa-lab). Feature branch: `codex/slotdesk-qa-lab`. Genuine [PR #1](https://github.com/imaddaya/appointment-booking-qa-lab/pull/1) was opened as a draft; no independent colleague review is claimed.
+
+The [first hosted run](https://github.com/imaddaya/appointment-booking-qa-lab/actions/runs/48866685837) failed before application checks because `ubuntu-latest` selected Ubuntu 26.04, unsupported by the pinned Playwright. [Fix a7bc61d](https://github.com/imaddaya/appointment-booking-qa-lab/commit/a7bc61d9dbb9016f7857644e51867a1b5db780d1) pins Ubuntu 24.04 and explicitly allows upload of only the selected sanitized summaries from the hidden `.local` directory. This does not change application behavior. [Pinned Playwright dependency definitions](https://github.com/microsoft/playwright/blob/v1.56.1/packages/playwright-core/src/server/registry/nativeDeps.ts) document its Linux support.
+
+The [replacement run](https://github.com/imaddaya/appointment-booking-qa-lab/actions/runs/48867799641) reached the application checks and caught an ambiguous browser assertion: both a success message and a loading message had role=status. [f1731ee](https://github.com/imaddaya/appointment-booking-qa-lab/commit/f1731eec227162093dec127ef0bd70eba670e731) labels the appointment update distinctly and scopes that assertion. No retry was added. The [following hosted run](https://github.com/imaddaya/appointment-booking-qa-lab/actions/runs/48868548423) passed all check processes, but log inspection found k6 report writes failed with Linux bind-mount permissions. Its green process status alone was not accepted as complete artifact evidence.
+
+[e613e01](https://github.com/imaddaya/appointment-booking-qa-lab/commit/e613e01b4f12acd04da3466f2d2a2d10aa79ff76) runs k6 with the Linux host UID/GID and makes verification fail on a missing, stale or non-sanitized report. The corrected [hosted run PASSED](https://github.com/imaddaya/appointment-booking-qa-lab/actions/runs/48869444686), including fresh Linux setup/migrations, backend tests, frontend build, actual Postman CLI, all browser projects, SQL and k6. Observed: **9 backend tests**, **22 Postman assertions**, **24 browser checks** (30.2 seconds), smoke/load/contention successful. Hosted read-load p95 was **40.89 ms**, failure rate **0%**, 1,832 requests at **60.56 requests/s**. These are separate measurements from the local experiment.
+
+Runner: Ubuntu 24.04, Node 24.22.3. Logs were inspected for summary-write errors: none remained. **Four files** were uploaded in [verification-summaries](https://github.com/imaddaya/appointment-booking-qa-lab/actions/runs/48869444686/artifacts/16566972012): the check metadata plus three metrics-only reports (3,475-byte ZIP; SHA-256 `a10f28df7179550a18a387725244d9d55edf22f96a4878b740ab5cbce7cb63f5`). Credentials and traces are excluded.
+
+## Pending prerequisites and limits
+
+- **Actual Appium Android Chrome run: blocked.** Preflight exited 2: adb missing, ANDROID_HOME/ANDROID_SDK_ROOT unset, matching ChromeDriver path missing; no ready Android device/emulator was found. Java is available. Follow the Android section of TESTING.md after choosing a device/SDK; no large SDK/image was installed. Phone emulation does not replace this check.
+- **Real Jira import/retest transitions: deferred by owner.** Actual D01/D02 reports and importable CSV are ready. Use an authorized project later and record real issue keys/links.
+- **Postman desktop import/manual request: not run.** Desktop app was not found in the checked installation paths. The required actual CLI run is evidenced separately.
+- Most manual functional cases are designs with passing automated equivalents; actual visual inspection is labelled. No screen-reader audit, native Android/iOS verification, ISTQB certification or employer experience is claimed.
+- Dependency observations: frontend npm audit reported **0** findings; project-local QA-tool dependencies reported **11 moderate**, **0 high/critical** findings. These are recorded rather than hidden or represented as a full security audit. The compatible fixed WebdriverIO 10.1.0 was used with this host's Node version; no global Node upgrade was made.
+
+## Actual defects and fixes
+
+- [D01](../qa/defects/D01-seed-sequences.md): reference sequences after explicit seed IDs; initial observed pytest result 3 passed/5 setup errors. Seed and migration 002 fixed in [9fb9101](https://github.com/imaddaya/appointment-booking-qa-lab/commit/9fb9101). Regression fixture inserts now pass.
+- [D02](../qa/defects/D02-hidden-booking.md): Past filter hid newly confirmed appointment; saved W05 red excerpt, then green on all browser projects. Filter/reset and list ordering fixed in [9fb9101](https://github.com/imaddaya/appointment-booking-qa-lab/commit/9fb9101).
+
+Next owner action: open the demo on **5187**, sign in with the generated `.env` password, and follow [CLICK-GUIDE.md](CLICK-GUIDE.md). No CSV download or Jira setup is needed to test the application.

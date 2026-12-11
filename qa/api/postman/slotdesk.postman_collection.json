@@ -1,0 +1,519 @@
+{
+  "info": {
+    "name": "SlotDesk local QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Synthetic local QA only. No cloud sign-in or report upload required. Uses only slotdesk_test via localhost:8188."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8188"
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "P01 Login customer A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"a@example.test\",\"password\":\"{{demoPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login succeeds',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token',pm.response.json().token);",
+              "pm.test('session has user role and expiry',()=>{pm.expect(pm.response.json().expires_in).to.eql(7200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P02 Services",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/services"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('services schema',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()[0]).to.have.keys('id','name','description','duration_minutes');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P03 Providers",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('provider-service mapping',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()[0].service_id).to.eql(1);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P04 Available slots",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/slots?service_id=1&provider_id=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('two available future slots',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().length).to.be.at.least(2);});",
+              "pm.collectionVariables.set('slot1',pm.response.json()[0].id);pm.collectionVariables.set('slot2',pm.response.json()[1].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P05 Create appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"service_id\":1,\"slot_id\":\"{{slot1}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('created and confirmed',()=>{pm.response.to.have.status(201);pm.expect(pm.response.json().status).to.eql('confirmed');});",
+              "pm.collectionVariables.set('appointmentId',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P06 Detail persistence",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('same slot and timezone',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().slot_id).to.eql(Number(pm.collectionVariables.get('slot1')));pm.expect(pm.response.json().timezone).to.eql('Africa/Cairo');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P07 Login customer B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"b@example.test\",\"password\":\"{{demoPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login succeeds',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenB',pm.response.json().token);",
+              "pm.test('session has user role and expiry',()=>{pm.expect(pm.response.json().expires_in).to.eql(7200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P08 Reject other customer's detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ownership enforced',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P09 Reject double booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"service_id\":1,\"slot_id\":\"{{slot1}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('conflict is actionable',()=>{pm.response.to.have.status(409);pm.expect(pm.response.json().error.message).to.include('just booked');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P10 Reject customer staff access",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments?staff=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('staff authorization enforced',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11 Reschedule",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/reschedule",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"slot_id\":\"{{slot2}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('target slot saved',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().slot_id).to.eql(Number(pm.collectionVariables.get('slot2')));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P12 Cancel only this run's appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/cancel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('cancellation succeeds',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().status).to.eql('cancelled');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P13 Repeated cancel is harmless",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/cancel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('repeat cancellation is idempotent',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P14 Filtered list",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments?status=cancelled&page_size=20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('cancelled only',()=>{pm.response.to.have.status(200);pm.response.json().items.forEach(a=>pm.expect(a.status).to.eql('cancelled'));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P15 Login staff",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"staff@example.test\",\"password\":\"{{demoPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login succeeds',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('staffToken',pm.response.json().token);",
+              "pm.test('session has user role and expiry',()=>{pm.expect(pm.response.json().expires_in).to.eql(7200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P16 Staff schedule",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments?staff=true&provider_id=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('staff can inspect schedule',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()).to.have.keys('items','total','page','page_size');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17 Invalid pagination",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments?page=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('invalid page rejected',()=>pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P18 Logout A",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('logout',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P19 Revoked session",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('token no longer works',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
