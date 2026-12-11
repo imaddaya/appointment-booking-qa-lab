@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      APPIUM_SKIP_CHROMEDRIVER_INSTALL: '1'
+      APPIUM_SKIP_CHROMEDRIVER_INSTALL: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - run: bash scripts/setup.sh
       - run: npm ci --ignore-scripts && npm --prefix frontend ci
