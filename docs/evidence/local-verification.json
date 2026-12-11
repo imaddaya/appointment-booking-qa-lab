@@ -1,0 +1,117 @@
+{
+  "at": "2026-12-11T20:31:40.680Z",
+  "testedCommit": "e613e01b4f12acd04da3466f2d2a2d10aa79ff76",
+  "dirty": true,
+  "node": "v24.21.0",
+  "platform": "win32",
+  "results": [
+    {
+      "name": "Frontend format",
+      "status": "passed"
+    },
+    {
+      "name": "Frontend TypeScript/build",
+      "status": "passed"
+    },
+    {
+      "name": "Start isolated demo and QA services",
+      "status": "passed"
+    },
+    {
+      "name": "Backend lint, format, PostgreSQL behavior tests",
+      "status": "passed"
+    },
+    {
+      "name": "Postman CLI against QA",
+      "status": "passed"
+    },
+    {
+      "name": "Playwright real web/API/database",
+      "status": "passed"
+    },
+    {
+      "name": "SQL invariants",
+      "status": "passed"
+    },
+    {
+      "name": "k6 smoke",
+      "status": "passed"
+    },
+    {
+      "name": "k6 read load",
+      "status": "passed"
+    },
+    {
+      "name": "k6 contention",
+      "status": "passed"
+    }
+  ],
+  "pending": [
+    "Appium Android device run",
+    "Jira import/retest"
+  ],
+  "working_changes": "Documentation only; application and QA sources committed",
+  "backend": {
+    "passed": 9,
+    "failed": 0
+  },
+  "postman": {
+    "requests": 19,
+    "assertions": 22,
+    "failed": 0
+  },
+  "playwright": {
+    "passed": 24,
+    "failed": 0,
+    "retries": 0
+  },
+  "performance": {
+    "k6-smoke": {
+      "latency_ms": {
+        "p(90)": 16.079398200000004,
+        "p(95)": 18.47794685,
+        "avg": 10.167009250000001,
+        "min": 4.339061,
+        "med": 6.9477545,
+        "max": 56.363403
+      },
+      "requests": {
+        "count": 44,
+        "rate": 13.444913287991227
+      },
+      "unexpected_failure_rate": 0
+    },
+    "k6-read": {
+      "latency_ms": {
+        "min": 3.245217,
+        "med": 14.132857,
+        "max": 91.730656,
+        "p(90)": 44.103173399999996,
+        "p(95)": 53.49879439999998,
+        "avg": 19.97396975360647
+      },
+      "requests": {
+        "count": 1733,
+        "rate": 57.34405427898235
+      },
+      "unexpected_failure_rate": 0
+    },
+    "k6-contention": {
+      "latency_ms": {
+        "avg": 23.539583,
+        "min": 8.136472,
+        "med": 16.077594,
+        "max": 61.361087,
+        "p(90)": 49.085787200000006,
+        "p(95)": 55.223437099999984
+      },
+      "requests": {
+        "count": 7,
+        "rate": 45.64909210314073
+      },
+      "unexpected_failure_rate": 0,
+      "booking_successes": 1,
+      "expected_conflicts": 1
+    }
+  }
+}

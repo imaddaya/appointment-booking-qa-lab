@@ -30,7 +30,7 @@ docker compose --env-file .env -f infra/compose.yaml run --rm --no-deps k6
 docker compose --env-file .env -f infra/compose.yaml run --rm --no-deps k6 run /scripts/contention.js
 ```
 
-Linux uses the same commands, replacing `${PWD}` with `$(pwd)` in bind mounts, and SQL with `docker compose ... exec -T db psql -U slotdesk -d slotdesk_test -v ON_ERROR_STOP=1 < qa/sql/invariants.sql` (replace `...` with `--env-file .env -f infra/compose.yaml`). No database deletion/reset is needed.
+Linux uses the same commands, replacing `${PWD}` with `$(pwd)` in bind mounts, and SQL with `docker compose ... exec -T db psql -U slotdesk -d slotdesk_test -v ON_ERROR_STOP=1 < qa/sql/invariants.sql` (replace `...` with `--env-file .env -f infra/compose.yaml`). Linux setup records the host UID/GID for the k6 bind mount; the verification runner also selects the current host UID/GID and requires fresh metrics-only report files. No database deletion/reset is needed.
 
 Postman documentation consulted: [local collection runner](https://learning.postman.com/docs/postman-cli/postman-cli-collections/postman-collection-run), [authentication/configuration](https://learning.postman.com/docs/postman-cli/postman-cli-authenticate-and-configure). The wrapper runs the installed Postman CLI's JS entry point with `collection run`, local paths and `--reporters cli`; no login is requested and no cloud workspace is used. Do not add a cloud API key. `.local/postman.env.json` contains the local password and is ignored by Git. In the desktop Postman app, if installed, import the committed collection/environment, select the environment and set `demoPassword` locally, then run P01 and P02. The desktop-app import is **not yet executed**; actual CLI assertions are the API-testing evidence.
 
