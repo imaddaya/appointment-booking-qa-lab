@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -12,6 +12,10 @@ const secret =
     .trim();
 if (!secret) throw Error("Run setup first");
 process.env.DEMO_PASSWORD = secret;
+if (typeof process.getuid === "function") {
+  process.env.SLOTDESK_UID = String(process.getuid());
+  process.env.SLOTDESK_GID = String(process.getgid());
+}
 const compose = ["compose", "--env-file", ".env", "-f", "infra/compose.yaml"];
 const results = [];
 const testedCommit = spawnSync("git", ["rev-parse", "HEAD"], {
@@ -22,14 +26,26 @@ const dirty = Boolean(
     encoding: "utf8",
   }).stdout.trim(),
 );
-function run(name, command, args) {
+function run(name, command, args, validate = () => {}) {
   console.log("\n" + name);
   const r = spawnSync(command, args, {
     cwd: root,
     env: process.env,
     stdio: "inherit",
   });
-  results.push({ name, status: r.status === 0 ? "passed" : "failed" });
+  let validationError;
+  if (!r.error && r.status === 0) {
+    try {
+      validate();
+    } catch (error) {
+      validationError = error;
+    }
+  }
+  results.push({
+    name,
+    status:
+      !r.error && r.status === 0 && !validationError ? "passed" : "failed",
+  });
   writeFileSync(
     ".local/verification.json",
     JSON.stringify(
@@ -46,8 +62,14 @@ function run(name, command, args) {
       2,
     ),
   );
-  if (r.error || r.status !== 0)
-    throw Error(name + " failed" + (r.error ? ": " + r.error.message : ""));
+  if (r.error || r.status !== 0 || validationError)
+    throw Error(
+      name +
+        " failed" +
+        (r.error || validationError
+          ? ": " + (r.error || validationError).message
+          : ""),
+    );
 }
 const npmCli = process.env.npm_execpath;
 if (!npmCli) throw Error("Run npm run verify so the local npm CLI is selected");
@@ -128,7 +150,7 @@ if (sql.status !== 0) {
   throw Error("SQL invariants failed");
 }
 results.push({ name: "SQL invariants", status: "passed" });
-for (const [name, args] of [
+for (const [name, args, report] of [
   [
     "k6 smoke",
     [
@@ -141,11 +163,26 @@ for (const [name, args] of [
       "SUMMARY_NAME=k6-smoke",
       "/scripts/read.js",
     ],
+    "k6-smoke.json",
   ],
-  ["k6 read load", ["run", "/scripts/read.js"]],
-  ["k6 contention", ["run", "/scripts/contention.js"]],
-])
-  run(name, "docker", [...compose, "run", "--rm", "--no-deps", "k6", ...args]);
+  ["k6 read load", ["run", "/scripts/read.js"], "k6-read.json"],
+  ["k6 contention", ["run", "/scripts/contention.js"], "k6-contention.json"],
+]) {
+  const started = Date.now();
+  run(
+    name,
+    "docker",
+    [...compose, "run", "--rm", "--no-deps", "k6", ...args],
+    () => {
+      const file = path.join(".local", report);
+      if (statSync(file).mtimeMs < started - 1000)
+        throw Error("Stale k6 summary: " + report);
+      const data = JSON.parse(readFileSync(file, "utf8"));
+      if (Object.keys(data).length !== 1 || !data.metrics)
+        throw Error("Expected metrics-only k6 summary");
+    },
+  );
+}
 console.log(
   "\nAll available non-device checks passed. NOT RUN: Appium Android (SDK/device required); Jira (deferred by owner).",
 );
