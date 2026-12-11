@@ -19,6 +19,55 @@ async function choose(page: Page) {
     .getByRole("button", { name: "Review appointment", exact: true })
     .click();
 }
+
+test("W09 password visibility, date navigation and filter reset", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const passwordField = page.getByLabel("Password", { exact: true });
+  await passwordField.fill("visibility-check-only");
+  await page
+    .getByRole("button", { name: "Show password", exact: true })
+    .click();
+  await expect(passwordField).toHaveAttribute("type", "text");
+  await expect(passwordField).toHaveValue("visibility-check-only");
+  await page
+    .getByRole("button", { name: "Hide password", exact: true })
+    .click();
+  await expect(passwordField).toHaveAttribute("type", "password");
+  await login(page);
+  await expect(page.locator(".slots button").first()).toBeVisible();
+  const date = page.getByLabel("Date", { exact: true });
+  const original = await date.inputValue();
+  await page.locator(".slots button").first().click();
+  await expect(
+    page.getByRole("button", { name: "Review appointment", exact: true }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Next date", exact: true }).click();
+  const next = new Date(original + "T12:00:00Z");
+  next.setUTCDate(next.getUTCDate() + 1);
+  await expect(date).toHaveValue(next.toISOString().slice(0, 10));
+  await expect(
+    page.getByRole("button", { name: "Review appointment", exact: true }),
+  ).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Previous date", exact: true })
+    .click();
+  await expect(date).toHaveValue(original);
+  await expect(page.locator(".slots button").first()).toBeVisible();
+  await page
+    .getByRole("button", { name: "My appointments", exact: true })
+    .click();
+  await page.getByLabel("Period", { exact: true }).selectOption("past");
+  await page.getByLabel("Status", { exact: true }).selectOption("cancelled");
+  await page
+    .getByRole("button", { name: "Clear filters", exact: true })
+    .click();
+  await expect(page.getByLabel("Period", { exact: true })).toHaveValue(
+    "upcoming",
+  );
+  await expect(page.getByLabel("Status", { exact: true })).toHaveValue("all");
+});
 test("W01 book, reload, reschedule, cancel, release and rebook", async ({
   page,
 }) => {
