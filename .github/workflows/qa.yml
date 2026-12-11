@@ -7,7 +7,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   non-device:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       APPIUM_SKIP_CHROMEDRIVER_INSTALL: "1"
@@ -26,6 +26,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: verification-summaries
+          include-hidden-files: true
           path: |
             .local/verification.json
             .local/k6-*.json
