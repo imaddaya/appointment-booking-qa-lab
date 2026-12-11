@@ -1,0 +1,70 @@
+name: slotdesk-qa-lab
+services:
+  db:
+    image: postgres:17@sha256:a426e44bac0b759c95894d68e1a0ac03ecc20b619f498a91aae373bf06d8508d
+    environment: {POSTGRES_USER: slotdesk, POSTGRES_PASSWORD: demo, POSTGRES_DB: slotdesk}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U slotdesk"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    image: slotdesk-qa-lab-api:local
+    build: {context: .., dockerfile: infra/Dockerfile.backend}
+    environment: &env
+      DATABASE_URL: postgresql+psycopg://slotdesk:demo@db/slotdesk
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Run scripts/setup.ps1 or scripts/setup.sh first}
+    command: sh -c "alembic upgrade head && python -m slotdesk.seed"
+    depends_on: {db: {condition: service_healthy}}
+  api:
+    image: slotdesk-qa-lab-api:local
+    build: {context: .., dockerfile: infra/Dockerfile.backend}
+    environment: *env
+    ports: ["127.0.0.1:8187:8000"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+  web:
+    image: slotdesk-qa-lab-web:local
+    build: {context: .., dockerfile: infra/Dockerfile.frontend}
+    ports: ["127.0.0.1:5187:80"]
+    depends_on: [api]
+  qa-init:
+    profiles: [qa]
+    image: slotdesk-qa-lab-api:local
+    build: {context: .., dockerfile: infra/Dockerfile.backend}
+    environment: *env
+    command: python -m slotdesk.test_database
+    depends_on: {db: {condition: service_healthy}}
+  qa-migrate:
+    profiles: [qa]
+    image: slotdesk-qa-lab-api:local
+    build: {context: .., dockerfile: infra/Dockerfile.backend}
+    environment: &qaenv
+      DATABASE_URL: postgresql+psycopg://slotdesk:demo@db/slotdesk_test
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+    command: sh -c "alembic upgrade head && python -m slotdesk.seed"
+    depends_on: {qa-init: {condition: service_completed_successfully}}
+  qa-api:
+    profiles: [qa]
+    image: slotdesk-qa-lab-api:local
+    build: {context: .., dockerfile: infra/Dockerfile.backend}
+    environment: *qaenv
+    ports: ["127.0.0.1:8188:8000"]
+    depends_on: {qa-migrate: {condition: service_completed_successfully}}
+  qa-web:
+    profiles: [qa]
+    image: slotdesk-qa-lab-web:local
+    build: {context: .., dockerfile: infra/Dockerfile.frontend}
+    volumes: ["./nginx.qa.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["127.0.0.1:5188:80"]
+    depends_on: [qa-api]
+  k6:
+    profiles: [performance]
+    image: grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+    environment:
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+    volumes: ["../qa/performance:/scripts:ro", "../.local:/results"]
+    command: run /scripts/read.js
+volumes:
+  data:
+

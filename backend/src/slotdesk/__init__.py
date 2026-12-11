@@ -1,0 +1,1 @@
+"""SlotDesk fictional appointment booking."""
