@@ -27,7 +27,9 @@ test("W01 book, reload, reschedule, cancel, release and rebook", async ({
   await page
     .getByRole("button", { name: "Confirm booking", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("confirmed");
+  await expect(
+    page.getByRole("status", { name: "Appointment update" }),
+  ).toContainText("confirmed");
   const ref = (await page.locator(".success").innerText()).match(/#(\d+)/)![1];
   const id = `appointment-${ref}`;
   await page.reload();
@@ -42,7 +44,9 @@ test("W01 book, reload, reschedule, cancel, release and rebook", async ({
     .click();
   await choose(page);
   await page.getByRole("button", { name: "Confirm reschedule" }).click();
-  await expect(page.getByRole("status")).toContainText("rescheduled");
+  await expect(
+    page.getByRole("status", { name: "Appointment update" }),
+  ).toContainText("rescheduled");
   await page
     .getByTestId(id!)
     .getByRole("button", { name: "Cancel appointment" })
@@ -63,7 +67,9 @@ test("W01 book, reload, reschedule, cancel, release and rebook", async ({
     .getByRole("button", { name: "Cancel appointment" })
     .click();
   await page.getByRole("button", { name: "Confirm cancellation" }).click();
-  await expect(page.getByRole("status")).toContainText("cancelled");
+  await expect(
+    page.getByRole("status", { name: "Appointment update" }),
+  ).toContainText("cancelled");
   await page.getByLabel("Status", { exact: true }).selectOption("cancelled");
   await expect(page.locator(".appointments article").first()).toContainText(
     "cancelled",
@@ -75,7 +81,9 @@ test("W01 book, reload, reschedule, cancel, release and rebook", async ({
   await page
     .getByRole("button", { name: "Confirm booking", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("confirmed");
+  await expect(
+    page.getByRole("status", { name: "Appointment update" }),
+  ).toContainText("confirmed");
   await page
     .locator(".appointments article")
     .first()

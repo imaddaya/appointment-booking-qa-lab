@@ -383,7 +383,11 @@ function App() {
             </div>
           )}
           {message && (
-            <div role="status" className="success">
+            <div
+              role="status"
+              aria-label="Appointment update"
+              className="success"
+            >
               {message}
             </div>
           )}
