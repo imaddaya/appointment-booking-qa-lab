@@ -1,0 +1,171 @@
+{
+  "fullSuite": {
+    "at": "2026-12-11T21:53:11.018Z",
+    "testedCommit": "4e2e84923864a6d5f3f71f726af517006b862e47",
+    "dirty": false,
+    "node": "v24.21.0",
+    "platform": "win32",
+    "results": [
+      {
+        "name": "Frontend format",
+        "status": "passed"
+      },
+      {
+        "name": "Frontend TypeScript/build",
+        "status": "passed"
+      },
+      {
+        "name": "Start isolated demo and QA services",
+        "status": "passed"
+      },
+      {
+        "name": "Backend lint, format, PostgreSQL behavior tests",
+        "status": "passed"
+      },
+      {
+        "name": "Postman CLI against QA",
+        "status": "passed"
+      },
+      {
+        "name": "Playwright real web/API/database",
+        "status": "passed"
+      },
+      {
+        "name": "SQL invariants",
+        "status": "passed"
+      },
+      {
+        "name": "k6 smoke",
+        "status": "passed"
+      },
+      {
+        "name": "k6 read load",
+        "status": "passed"
+      },
+      {
+        "name": "k6 contention",
+        "status": "passed"
+      }
+    ],
+    "pending": [
+      "Appium Android device run",
+      "Jira import/retest"
+    ]
+  },
+  "finalBrowser": {
+    "source": "26500a66cfb3faaf8d3b57a66b1d0d9fa8872173",
+    "passed": 27,
+    "retries": 0,
+    "projects": [
+      "chromium",
+      "firefox",
+      "phone-emulation"
+    ]
+  },
+  "responsive": {
+    "at": "2026-12-11T22:04:46.440Z",
+    "source": "26500a66cfb3faaf8d3b57a66b1d0d9fa8872173",
+    "checks": [
+      {
+        "width": 320,
+        "view": "login",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 320,
+        "view": "booking",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 320,
+        "view": "appointments",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 320,
+        "view": "staff",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 393,
+        "view": "login",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 393,
+        "view": "booking",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 393,
+        "view": "appointments",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 393,
+        "view": "staff",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 768,
+        "view": "login",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 768,
+        "view": "booking",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 768,
+        "view": "appointments",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 768,
+        "view": "staff",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1024,
+        "view": "login",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1024,
+        "view": "booking",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1024,
+        "view": "appointments",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1024,
+        "view": "staff",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "view": "login",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "view": "booking",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "view": "appointments",
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "view": "staff",
+        "horizontalOverflow": false
+      }
+    ]
+  }
+}

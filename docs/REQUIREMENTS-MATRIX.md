@@ -20,7 +20,7 @@ Source: owner's project brief and [Nilerobot Junior QA Engineer advert](https://
 | R14 | Repeatable setup, migrations, separate test DB | compose; Alembic; seed; test_database guard | Fresh initial start, repeated migrations/seed, B01–B09; real D01 fixed. Demo data not truncated. |
 | R15 | Real PostgreSQL behavior and SQL verification | backend/tests; qa/sql/invariants.sql | B01–B09; Q01/Q02 hard fail on violations; Q03/Q04 inspect times/released slots. Atomic preservation checked inside B05. |
 | R16 | Postman requests/assertions, reusable fixtures | qa/api/postman; scripts/postman.mjs | Actual CLI 19 requests/22 assertions, local-only environment. Desktop Postman import not run: app unavailable. |
-| R17 | Playwright TypeScript web automation | qa/web | 8 scenarios × Chromium/Firefox/phone emulation; zero retries; normal requests real; outage/latency stubs explicit. |
+| R17 | Playwright TypeScript web automation | qa/web | 9 scenarios × Chromium/Firefox/phone emulation (27 checks); W09 covers password visibility, date arrows and filter reset. Zero retries; normal requests real; outage/latency stubs explicit. |
 | R18 | Manual/exploratory QA artifacts | qa/manual CSV/Markdown/charters | M13 visual inspection and script-assisted E01/E02 observed; other manual designs visibly not manually run. |
 | R19 | Small local performance experiments | qa/performance | k6 smoke/read/contention, actual metrics in verification; local learning budgets, no capacity claims. |
 | R20 | Genuine defect reporting and Jira | qa/defects reports + CSV | D01/D02 observed, fixed and retested. Real Jira import/transitions pending by owner decision. |

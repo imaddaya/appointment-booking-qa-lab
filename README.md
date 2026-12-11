@@ -6,6 +6,8 @@ React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · P
 
 ![Running desktop booking screen](docs/screenshots/desktop-booking.png)
 
+The refreshed interface includes a clear three-step booking flow, readable appointment cards, date navigation and a responsive summary. [Sign-in](docs/screenshots/desktop-login.png) · [Appointments](docs/screenshots/desktop-appointments.png) · [Staff](docs/screenshots/desktop-staff.png) · [Phone](docs/screenshots/phone-booking.png).
+
 ## Start on Windows
 
 Install Docker Desktop and Node.js 24, start Docker Desktop, then open PowerShell in this repository:

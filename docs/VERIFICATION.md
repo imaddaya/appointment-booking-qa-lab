@@ -2,6 +2,14 @@
 
 This record distinguishes executed checks from external prerequisites. The available non-device suites pass locally. Actual Android device execution and Jira import remain pending; the entire selected target stack is therefore not yet fully verified.
 
+## Latest frontend revision — 2026-12-12
+
+The redesigned [screens and click guide](FRONTEND-REFRESH.md) are now in the running app. Full verification on clean source [`4e2e849`](https://github.com/imaddaya/appointment-booking-qa-lab/commit/4e2e84923864a6d5f3f71f726af517006b862e47) completed at 2026-12-11 21:53:11 UTC: **9 backend tests, 22 Postman assertions, 27 browser checks**, SQL invariants and all three k6 scenarios passed. This adds W09 for password visibility, date navigation and filter reset.
+
+A follow-up fix [`26500a6`](https://github.com/imaddaya/appointment-booking-qa-lab/commit/26500a66cfb3faaf8d3b57a66b1d0d9fa8872173) constrains the single-column phone grids. It was rechecked with **27 passing browser checks** (41.4 seconds, zero retries) and **20 passing responsive checks** across login/booking/customer/staff at **320, 393, 768, 1024 and 1440px**. The responsive run completed at 2026-12-11 22:04:46 UTC (2026-12-12 00:04:46 Africa/Cairo). The existing Pixel 7 emulation project uses its installed device definition: **412×839 CSS pixels**. Real Android device testing remains separately blocked.
+
+[Sanitized frontend evidence](evidence/frontend-verification.json) records the actual source IDs and results. Screenshots were inspected at desktop, phone and 320px widths, including selected-time contrast, summary labels, list actions, sign-in and staff filters. Capture makes no bookings. See [desktop](screenshots/desktop-booking.png), [phone](screenshots/phone-booking.png), and [all screens](FRONTEND-REFRESH.md). The final revision's push/PR checks run the complete suite through the committed workflow. The original publication evidence below is retained as historical evidence.
+
 ## Local source and environment
 
 - Final local run completed: **2026-12-11 22:31:40 Africa/Cairo** (20:31:40 UTC).
