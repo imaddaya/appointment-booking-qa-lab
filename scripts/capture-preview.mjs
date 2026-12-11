@@ -100,6 +100,36 @@ for (const width of [320, 393, 768, 1024, 1440]) {
       viewport: innerWidth,
       content: document.documentElement.scrollWidth,
     }));
+    if (dimensions.content > dimensions.viewport) {
+      console.log(
+        view,
+        width,
+        await page.evaluate(() => ({
+          scrollX,
+          overflows: Array.from(document.querySelectorAll("body *"))
+            .map((el) => ({
+              tag: el.tagName,
+              class: typeof el.className === "string" ? el.className : "svg",
+              left: el.getBoundingClientRect().left,
+              right: el.getBoundingClientRect().right + scrollX,
+              width: el.getBoundingClientRect().width,
+              scroll: el.scrollWidth,
+              client: el.clientWidth,
+            }))
+            .filter(
+              (r) =>
+                r.width &&
+                (r.right > innerWidth + 0.1 || r.scroll > r.client + 1),
+            )
+            .slice(0, 25),
+        })),
+      );
+      await page.screenshot({
+        path: ".local/frontend-overflow.png",
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
     expect(
       dimensions.content,
       `${view} overflows at ${width}px`,

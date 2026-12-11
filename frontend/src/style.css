@@ -318,6 +318,7 @@ nav button:hover {
 }
 .booking-panel,
 .list-panel {
+  min-width: 0;
   border: 1px solid var(--line);
   background: #fff;
   padding: 28px;
@@ -434,6 +435,7 @@ nav button:hover {
   margin-top: 18px;
 }
 .summary {
+  min-width: 0;
   border: 1px solid #cedfd6;
   border-radius: 16px;
   background: white;
@@ -987,7 +989,7 @@ code {
     font-size: 13px;
   }
   .booking-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
   .summary {
@@ -1132,7 +1134,7 @@ code {
     margin: 14px 0 22px;
   }
   .fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .fields input,
   .fields select {
