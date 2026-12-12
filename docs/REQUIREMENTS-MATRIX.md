@@ -29,4 +29,6 @@ Source: owner's project brief and [Nilerobot Junior QA Engineer advert](https://
 | R21 | Git, GitHub, CI, documentation | feature branch/history/PR; .github/workflows/qa.yml | Local meaningful milestones and full checks; actual publication/hosted results linked in VERIFICATION.md. No simulated colleague review. |
 | R22 | Health/readiness and typed API schemas | FastAPI response models; health/ready | B09 real ready query plus explicitly controlled failure boundary; OpenAPI and API.md. |
 
+Current Jira follow-up: [KAN-4–KAN-6 and workflow evidence](JIRA.md) verify real issue creation/status transitions; KAN-7 tracks the owner walkthrough. The original R20 row above describes the earlier release.
+
 Technology pointers: React/TypeScript/Vite → frontend; FastAPI/Pydantic/SQLAlchemy → backend/src; Alembic → backend/migrations; PostgreSQL → infra/compose.yaml and qa/sql; Docker Compose → infra; pytest → backend/tests; Postman → qa/api; Playwright → qa/web; Appium/UiAutomator2/WebdriverIO → qa/mobile; k6 → qa/performance; GitHub Actions → .github/workflows. iOS/native testing and ISTQB are outside scope and not claimed.

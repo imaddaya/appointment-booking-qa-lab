@@ -13,7 +13,7 @@ Current requirements are saved in [PRODUCT-SPEC.md](PRODUCT-SPEC.md), with 24 fe
 - Separate demo and QA databases, local generated secrets, additive migrations and loopback web/API ports. No database truncation/reset to make tests pass.
 - Real PostgreSQL pytest, SQL, Postman CLI, browser/phone-emulation and modest local k6 checks; source-controlled scenarios and genuine defect evidence.
 - Appium Android Chrome implementation/preflight remains available. Actual Android verification depends on SDK/device access; phone viewport emulation is distinct.
-- Jira account/import/use is deferred until the owner likes the app. No owner's profile/CV edits are part of this expansion.
+- Real Jira use is verified in QA Testing (KAN): three retrospective defect records have regression evidence and Done transitions; KAN-7 tracks owner acceptance. See JIRA.md. No owner profile/CV edits are part of this expansion.
 
 External delivery integrations (email/SMS, payments, video hosting, third-party calendars), a multi-business marketplace and native mobile apps are separate future scope. Jira is QA/issue tracking, not the appointment engine.
 

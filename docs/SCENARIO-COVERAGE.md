@@ -26,4 +26,4 @@ These scenarios were saved before implementation. The automated checks below exe
 | S27 outages, busy state and stale results | W03 explicit503, W04 competing real customer, W08 held availability, W12 held search |
 | S28 scoped filters, search and paging | B07; W05/W06/W12/W13; SQL interval/owner/history invariants |
 
-W01–W14 run in Chromium, Firefox and Pixel 7 viewport emulation. V01–V23 includes two parametrized DST cases; with B01–B09, this is 33 backend cases. Device Android/Appium execution and actual Jira import remain separate from these checks.
+W01–W14 run in Chromium, Firefox and Pixel 7 viewport emulation. V01–V23 includes two parametrized DST cases; with B01–B09, this is 33 backend cases. Actual Android/Appium execution remains a separate prerequisite. Jira issue creation/evidence/transitions were subsequently verified; see JIRA.md.

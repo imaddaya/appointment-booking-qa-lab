@@ -4,7 +4,7 @@ Use Node 24 and Docker Desktop. Dependencies are project-local; Python and Postg
 
 ## One command
 
-`npm run verify` runs every available non-device check. The PowerShell/bash wrappers are `./scripts/verify-local.ps1` and `bash scripts/verify-local.sh`. Readable output and a nonzero exit code signal failures; `.local/verification.json` records check status and pending device/Jira work. A failed check stops the run. QA and demo identities/ports are fixed separately in Compose; pytest and SQL reject the demo database.
+`npm run verify` runs every available non-device check. The PowerShell/bash wrappers are `./scripts/verify-local.ps1` and `bash scripts/verify-local.sh`. Readable output and a nonzero exit code signal failures; `.local/verification.json` records check status and pending device work and separately recorded external Jira evidence. A failed check stops the run. QA and demo identities/ports are fixed separately in Compose; pytest and SQL reject the demo database.
 
 ## Individual commands
 
@@ -67,4 +67,4 @@ k6 only accepts this project's QA API addresses. The read load uses 5 virtual us
 
 ## Jira
 
-Deferred by the owner. The [real defect reports and CSV](../qa/defects/README.md) are ready for later import into a Jira project they control. CSV generation alone is not evidence of Jira use.
+Real Jira issue creation, evidence updates and Done transitions are verified in QA Testing (KAN). [JIRA.md](JIRA.md) and [the defect records](../qa/defects/README.md) link KAN-4–KAN-6 and the fresh33 backend/9 browser regression results. KAN-7 is the separate owner walkthrough. The ordinary verify command does not call Jira; access to the owner’s workspace is not required to run local/CI checks. The CSV was retained as a portable fixture and was not imported during connector-based onboarding.

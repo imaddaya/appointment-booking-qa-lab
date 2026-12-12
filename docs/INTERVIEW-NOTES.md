@@ -8,7 +8,7 @@ For example, A books Maya for a 60-minute laptop session. B cannot book any over
 
 The UI offers candidate starts; it is not the final authority. Two clients may read the same free time. Transactions lock customer/provider resources and PostgreSQL's GiST exclusion constraint rejects overlapping confirmed provider ranges, including different start times. Expected conflicts return409 and roll back. A failed reschedule preserves the original appointment. Availability edits are versioned and cannot strand confirmed bookings.
 
-The QA work includes real PostgreSQL boundary/race tests, a reusable Postman collection, SQL invariants, real browser-to-API-to-database workflows, explicit slow/outage regressions, responsive screenshots and modest k6 experiments. See VERIFICATION.md for executed source/results. Appium's Android client is implemented; actual device execution and Jira remain separate prerequisites.
+The QA work includes real PostgreSQL boundary/race tests, a reusable Postman collection, SQL invariants, real browser-to-API-to-database workflows, explicit slow/outage regressions, responsive screenshots and modest k6 experiments. See VERIFICATION.md for executed source/results. Appium's Android client is implemented; Actual device execution remains a separate prerequisite; real Jira use is recorded in JIRA.md with issue links, fresh retests and actual status transitions.
 
 Useful defects to explain: D01 (explicit seed IDs did not advance database sequences), D02 (a Past filter hid a newly booked appointment), and D03 (duplicate-time detection repeatedly formatted the entire candidate list and blocked the browser). Read the reproduction and retest evidence before presenting them.
 

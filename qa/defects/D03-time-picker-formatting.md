@@ -18,4 +18,9 @@ Filter to the selected/first eligible date, memoize one formatted label per visi
 
 The post-fix browser run passed all 36 checks (W01–W12 across Chromium, Firefox and phone emulation) in 2.2 minutes. The observed phone W01 completed in4.2 seconds. Subsequent full-release results, including added staff/registration cases, are recorded in docs/VERIFICATION.md. These elapsed times are local observations, not a capacity benchmark.
 
-Raw initial/retest logs and traces remain ignored in .local (v2-new-web.log, v2-web-all.log). Traces are not uploaded because sign-in traffic may include local credentials. The fix is in frontend/src/Booking.tsx. Jira import remains deferred; no Jira key is claimed.
+Raw initial/retest logs and traces remain ignored in .local (v2-new-web.log, v2-web-all.log). Traces are not uploaded because sign-in traffic may include local credentials. The fix is in frontend/src/Booking.tsx. Jira onboarding was subsequently completed; see the record below.
+
+
+## Jira onboarding follow-up · 2026-12-12
+
+[KAN-6](https://imadeddindaya.atlassian.net/browse/KAN-6) was created as a retrospective Bug in QA Testing (KAN). Fresh retests passed33 PostgreSQL/backend cases and9 browser cases (W01/W05/W08 across three projects); evidence was saved and the real To Do → Done transition was verified. [Workflow and provenance](../../docs/JIRA.md) · [Sanitized evidence](../../docs/evidence/jira-verification.json). No earlier Jira history or newly discovered failure is implied.

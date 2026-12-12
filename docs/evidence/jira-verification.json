@@ -1,0 +1,149 @@
+{
+  "recordedOn": "2026-12-12",
+  "timeZone": "Africa/Cairo",
+  "site": "https://imadeddindaya.atlassian.net",
+  "project": {
+    "key": "KAN",
+    "name": "QA Testing",
+    "id": "10001",
+    "boardId": 2
+  },
+  "method": "Atlassian connector: create issues, edit evidence, and execute real workflow transitions",
+  "csvImported": false,
+  "issues": [
+    {
+      "key": "KAN-4",
+      "type": "Bug",
+      "summary": "[SlotDesk D01] Seeded reference IDs collide with later database inserts",
+      "status": "Done",
+      "url": "https://imadeddindaya.atlassian.net/browse/KAN-4",
+      "labels": [
+        "d01",
+        "historical-defect",
+        "regression-verified",
+        "slotdesk-portfolio"
+      ]
+    },
+    {
+      "key": "KAN-5",
+      "type": "Bug",
+      "summary": "[SlotDesk D02] Past filter hides a newly confirmed appointment",
+      "status": "Done",
+      "url": "https://imadeddindaya.atlassian.net/browse/KAN-5",
+      "labels": [
+        "d02",
+        "historical-defect",
+        "regression-verified",
+        "slotdesk-portfolio"
+      ]
+    },
+    {
+      "key": "KAN-6",
+      "type": "Bug",
+      "summary": "[SlotDesk D03] Time picker freezes while formatting duplicate clock labels",
+      "status": "Done",
+      "url": "https://imadeddindaya.atlassian.net/browse/KAN-6",
+      "labels": [
+        "d03",
+        "historical-defect",
+        "regression-verified",
+        "slotdesk-portfolio"
+      ]
+    },
+    {
+      "key": "KAN-7",
+      "type": "Task",
+      "summary": "[SlotDesk] Owner walkthrough and acceptance — version 0.2.0",
+      "status": "To Do",
+      "url": "https://imadeddindaya.atlassian.net/browse/KAN-7",
+      "labels": [
+        "manual-acceptance",
+        "owner-walkthrough",
+        "slotdesk-portfolio"
+      ]
+    }
+  ],
+  "retest": {
+    "completedAt": "2026-12-12T18:53:28.1372732Z",
+    "testedCommit": "f264f12251f1e844f34b2937b6015882972b0524",
+    "backendPassed": 33,
+    "browserPassed": 9,
+    "browserScenarios": [
+      "W01",
+      "W05",
+      "W08"
+    ],
+    "browserProjects": [
+      "chromium",
+      "firefox",
+      "phone-emulation"
+    ],
+    "database": "slotdesk_test",
+    "demoModified": false
+  },
+  "transitions": [
+    {
+      "issueKey": "KAN-4",
+      "transitionId": "41",
+      "from": "To Do",
+      "to": "Done",
+      "reason": "Historical fix verified by fresh regression tests; no simulated development or backdated history"
+    },
+    {
+      "issueKey": "KAN-5",
+      "transitionId": "41",
+      "from": "To Do",
+      "to": "Done",
+      "reason": "Historical fix verified by fresh regression tests; no simulated development or backdated history"
+    },
+    {
+      "issueKey": "KAN-6",
+      "transitionId": "41",
+      "from": "To Do",
+      "to": "Done",
+      "reason": "Historical fix verified by fresh regression tests; no simulated development or backdated history"
+    }
+  ],
+  "ownerAcceptance": {
+    "issueKey": "KAN-7",
+    "status": "To Do",
+    "completed": false
+  },
+  "unrelatedItemsModified": false,
+  "statusAudit": [
+    {
+      "issueIdOrKey": "KAN-4",
+      "changes": [
+        {
+          "historyId": "10036",
+          "at": "2026-12-12T20:54:35.747+0200",
+          "from": "To Do",
+          "to": "Done"
+        }
+      ]
+    },
+    {
+      "issueIdOrKey": "KAN-5",
+      "changes": [
+        {
+          "historyId": "10038",
+          "at": "2026-12-12T20:54:38.650+0200",
+          "from": "To Do",
+          "to": "Done"
+        }
+      ]
+    },
+    {
+      "issueIdOrKey": "KAN-6",
+      "changes": [
+        {
+          "historyId": "10040",
+          "at": "2026-12-12T20:54:41.460+0200",
+          "from": "To Do",
+          "to": "Done"
+        }
+      ]
+    }
+  ],
+  "transitionVerification": "Actual status changelogs read back from Jira after the transitions"
+}

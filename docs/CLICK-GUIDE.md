@@ -137,4 +137,4 @@ Customers can move/cancel up to one hour before the start. After that deadline t
 
 ## What comes next
 
-Use the [28 saved scenarios](REAL-LIFE-SCENARIOS.md) for additional checks. Automated verification and actual results are in VERIFICATION.md. Jira is the later QA/issue-tracking step: no Jira download or account is needed to use or test these booking features now.
+Use the [28 saved scenarios](REAL-LIFE-SCENARIOS.md) for additional checks. Automated verification and actual results are in VERIFICATION.md. Jira onboarding is now recorded in [JIRA.md](JIRA.md). Open [KAN-7](https://imadeddindaya.atlassian.net/browse/KAN-7), move its status to In Progress when you start your walkthrough, and record the outcome before marking it Done. The booking app itself still runs without a Jira account.

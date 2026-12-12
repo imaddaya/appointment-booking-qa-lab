@@ -1,6 +1,14 @@
 # Observed verification
 
-This record distinguishes executed checks from external prerequisites. The available non-device suites pass locally. Actual Android device execution and Jira import remain pending; the entire selected target stack is therefore not yet fully verified.
+This record distinguishes executed checks from external prerequisites. The available non-device suites pass locally, and real Jira issue creation/evidence/status transitions are now verified. Actual Appium Android-device execution remains a separate prerequisite. Earlier pending-Jira entries below are dated historical records.
+
+## Jira onboarding · 2026-12-12
+
+Real Jira use is now verified in the owner's **QA Testing (KAN)** project. [KAN-4](https://imadeddindaya.atlassian.net/browse/KAN-4), [KAN-5](https://imadeddindaya.atlassian.net/browse/KAN-5) and [KAN-6](https://imadeddindaya.atlassian.net/browse/KAN-6) record the three observed historical defects, their fixes and evidence. After fresh regression checks, each was actually transitioned to **Done** and read back successfully. Records were created with the Atlassian connector; no CSV-import execution is claimed.
+
+The onboarding retest passed **33 backend/PostgreSQL cases** and **9 browser regressions** (W01/W05/W08 × Chromium/Firefox/Pixel7 emulation, zero retries), on source f264f12251f1e844f34b2937b6015882972b0524. It completed at **20:53:28 Africa/Cairo** (18:53:28 UTC), using slotdesk_test without changing demo appointments. [Sanitized Jira evidence](evidence/jira-verification.json) records the issue keys, real transitions and test results.
+
+The owner's own walkthrough is tracked separately in [KAN-7](https://imadeddindaya.atlassian.net/browse/KAN-7), initially To Do. It is not counted as manually passed. [Jira instructions](JIRA.md) explain the board and status changes. Appium's actual Android session remains pending; previous snapshots retain their original results.
 
 ## Real-life expansion · 2026-12-12
 
