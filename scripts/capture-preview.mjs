@@ -183,6 +183,34 @@ for (const width of [320, 393, 768, 1024, 1440]) {
     staffData.items.length,
   );
   await check("staff");
+  for (const [tab, view, heading] of [
+    ["Availability", "availability", "Your working week."],
+    ["Services & providers", "catalog", "What you offer. Who delivers it."],
+    ["Updates", "updates", /unread updates/],
+    ["Account", "account", "Local time, wherever you are."],
+  ]) {
+    await page.getByRole("button", { name: tab, exact: true }).click();
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    if (view === "catalog")
+      await expect(page.locator(".catalog-card").first()).toBeVisible();
+    if (view === "updates")
+      await expect(
+        page.getByText("Loading updates…", { exact: true }),
+      ).toHaveCount(0);
+    await check(view);
+    if (width === 1440 && ["availability", "catalog"].includes(view))
+      await page.screenshot({
+        path: `docs/screenshots/desktop-${view}.png`,
+        fullPage: true,
+        animations: "disabled",
+      });
+    if (width === 320 && view === "availability")
+      await page.screenshot({
+        path: ".local/availability-320.png",
+        fullPage: true,
+        animations: "disabled",
+      });
+  }
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.close();
 }
@@ -202,5 +230,5 @@ writeFileSync(
 );
 await browser.close();
 console.log(
-  "Captured real QA screens and passed 20 responsive checks (320–1440px), without booking or exposing credentials.",
+  "Captured real QA screens and passed 40 responsive checks (320–1440px), without booking or exposing credentials.",
 );
