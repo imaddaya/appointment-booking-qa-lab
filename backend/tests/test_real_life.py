@@ -435,12 +435,21 @@ def test_V15_staff_assisted_booking_and_provider_transfer(data):
         c.post(path, headers=data["headers"][2], json={"slot_id": data["other_slots"][2].id}).status_code
         == 422
     )
+    c.patch(
+        f"/api/appointments/{a['id']}/joining",
+        headers=data["headers"][3],
+        json={
+            "joining_instructions": "Meet the original provider",
+            "meeting_url": "https://example.test/old-room",
+        },
+    )
     transfer = c.post(
         path,
         headers=data["headers"][2],
         json={"slot_id": data["other_slots"][2].id, "reason": "Customer requested a different provider"},
     )
     assert transfer.status_code == 200 and transfer.json()["provider_id"] == data["other_provider"].id
+    assert transfer.json()["joining_instructions"] == transfer.json()["meeting_url"] == ""
     assert c.get(f"/api/appointments/{a['id']}", headers=data["headers"][3]).status_code == 403
     assert c.get(f"/api/appointments/{a['id']}", headers=data["headers"][4]).status_code == 200
     assert create(data, user=1).status_code == 201

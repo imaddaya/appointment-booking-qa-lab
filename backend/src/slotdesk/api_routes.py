@@ -928,6 +928,10 @@ def reschedule(appointment_id: int, body: s.Reschedule, user: Auth):
                 session, p, service, target.starts_at, duration, a.customer_id, a.id
             )
             old_provider = session.get(db.Provider, a.provider_id)
+            transferred = a.provider_id != p.id
+            if transferred:
+                a.joining_instructions = ""
+                a.meeting_url = ""
             a.provider_id = p.id
             a.provider_name = p.name
             a.slot_id = target.id
@@ -942,6 +946,7 @@ def reschedule(appointment_id: int, body: s.Reschedule, user: Auth):
                 user,
                 "rescheduled",
                 f"Rescheduled with {p.name} for {duration} minutes."
+                + (" Previous provider joining instructions cleared." if transferred else "")
                 + (" Reason: " + body.reason.strip() if body.reason.strip() else ""),
                 old_provider.user_id,
             )
