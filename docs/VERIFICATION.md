@@ -2,7 +2,34 @@
 
 This record distinguishes executed checks from external prerequisites. The available non-device suites pass locally. Actual Android device execution and Jira import remain pending; the entire selected target stack is therefore not yet fully verified.
 
-## Latest frontend revision — 2026-12-12
+## Real-life expansion · 2026-12-12
+
+The expanded application is running at **http://127.0.0.1:5187**. [24 feature groups and roles](PRODUCT-SPEC.md), [28 real-life scenarios](REAL-LIFE-SCENARIOS.md), [scenario-to-check mapping](SCENARIO-COVERAGE.md), and [the detailed click guide](CLICK-GUIDE.md) describe the current release. Earlier release results below are historical.
+
+Full local verification completed **2026-12-12 at17:03:53 Africa/Cairo** (15:03:53UTC), on application/QA source [`eadb7d4`](https://github.com/imaddaya/appointment-booking-qa-lab/commit/eadb7d42f14c149309ac40cd5e18b4306620bb1e). Metadata records dirty:true because documentation was being written. A subsequent narrow-navigation CSS fix (`0c19591`) passed all14 phone workflows and all40 completed-layout checks. The catalog status-filter follow-up is additionally covered by W10 on all3 browser projects. [Sanitized evidence](evidence/real-life-verification.json) distinguishes these runs.
+
+| Check | Observed result |
+|---|---|
+| TypeScript/build, Prettier and Ruff | Passed. |
+| pytest with PostgreSQL | **33 passed**; includes different-start overlap/races, customer conflicts, schedule versions/time off/buffers, roles, snapshots, descriptions, removal, password revocation, outcomes and frozen-clock daylight saving cases. One dependency deprecation warning remains. |
+| Postman CLI | **32 requests,35 assertions,0 failed**; customer/provider/staff handoff, instructions, history, privacy, removal and token revocation. |
+| Playwright | **42 passed,0 retries**,14 scenarios × Chromium/Firefox/Pixel7 emulation,2.6minutes. Normal flows use real web/API/PostgreSQL; controlled outage/latency boundaries are explicit. |
+| SQL | Interval consistency, provider/customer overlap, valid customer role, future offering compatibility and event-history invariants passed; failure raises with a test-database guard. |
+| k6 smoke | 1VU/3s,26requests, read p95 **235.43ms**,0% unexpected failures. |
+| k6 reads | 5VUs/30s,569requests, read p95 **483.13ms**,0% unexpected failures; unchanged p95<1000ms/failure<1% budgets. |
+| k6 contention | Exactly **one201 and one409**,100% checks. Separate synchronized pytest races also verify the committed rows. |
+| Responsive/visual | **40 checks**:8 completed views ×320/393/768/1024/1440px. Actual screenshots inspected; staff tabs were changed to readable rows on narrow screens. |
+| Existing demo migration | **2 of2 appointments preserved**, with original reference/customer/service/provider/slot/start/status and30-minute durations. Backup dump remains local/ignored; no reset. |
+| Running demo | All6 accounts sign in with correct roles; provider schedules and both API readiness checks pass. No demo appointments changed by these checks. |
+| Appium client | TypeScript compilation passed. Actual Android session still requires SDK/adb/device/ChromeDriver; viewport emulation is separate. |
+| Jira | Deferred by owner;3 genuine defect records/CSV entries prepared, with no invented issue keys/import claims. |
+
+Performance data comes from the dedicated QA database with the initial catalog plus retained synthetic histories/archived setup fixtures. It is a modest local experiment, not a capacity certification. The interactive demo is separate and retains only the owner's existing records. Raw sign-in traces, backups and runtime tokens are not published.
+
+Current screenshots: [booking](screenshots/desktop-booking.png), [provider hours](screenshots/desktop-availability.png), [staff catalog](screenshots/desktop-catalog.png), [phone](screenshots/phone-booking.png). D03 records the time-picker formatting slowdown found and corrected during this expansion. Jira remains the next separate phase after the owner is happy with the app.
+
+
+## Earlier frontend revision — before the real-life expansion
 
 The redesigned [screens and click guide](FRONTEND-REFRESH.md) are now in the running app. Full verification on clean source [`4e2e849`](https://github.com/imaddaya/appointment-booking-qa-lab/commit/4e2e84923864a6d5f3f71f726af517006b862e47) completed at 2026-12-11 21:53:11 UTC: **9 backend tests, 22 Postman assertions, 27 browser checks**, SQL invariants and all three k6 scenarios passed. This adds W09 for password visibility, date navigation and filter reset.
 

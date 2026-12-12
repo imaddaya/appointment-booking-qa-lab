@@ -1,27 +1,15 @@
-# Explain this portfolio project
+# Explain this project
 
-“SlotDesk is a fictional service-appointment app. I worked with a coding assistant to implement it and build repeatable QA evidence. The frontend is React/TypeScript, the API is FastAPI/Pydantic/SQLAlchemy, and PostgreSQL stores users, predefined slots and appointments. Docker Compose makes the environment repeatable.” Adapt this to what you personally understand and can demonstrate; do not present assistant-generated code as unaided professional experience.
+SlotDesk helps a service business coordinate appointments. Customers describe what they need, choose a provider and a suitable duration, and manage their own bookings. Providers publish their working hours and time off, prepare for assigned sessions and record outcomes. Staff maintain the service/provider catalog and assist all customers.
 
-The browser chooses a predefined service/provider/time and calls the API only after review and confirmation. The API verifies the account, future time and compatible service, then commits a PostgreSQL transaction. My appointments are owner-scoped; staff have a read-only schedule view with filters. UTC instants display explicitly in Cairo regardless of the browser timezone.
+The frontend is React and TypeScript. FastAPI validates identity, roles and scheduling rules. SQLAlchemy transactions and PostgreSQL store accounts, hours, date exceptions, explicit appointment intervals, snapshots, actor history and in-app updates. Alembic upgrades existing data. Docker Compose runs the app consistently; GitHub Actions repeats available checks.
 
-| Tool | What it proves here |
-|---|---|
-| Manual cases/exploration | Design expected behavior, priorities and reproduction steps; inspect actual layouts. Most manual cases remain designs with automated equivalents clearly identified. |
-| pytest + PostgreSQL | Boundary conditions, ownership, cancellation, atomic rollback, and a synchronized race across independent connections. |
-| SQL | Active-slot uniqueness and owner/service consistency; inspect UTC/Cairo instants and cancelled-slot availability. B05 checks preservation after failed rescheduling inside a database session. |
-| Postman CLI | A real imported-format collection of HTTP workflows and assertions, with extracted tokens/IDs and ownership negatives. |
-| Playwright | Real browser → web proxy → API → database workflows on Chromium/Firefox, plus phone emulation. Explicit failure/latency interception is limited to error recovery tests. |
-| k6 | A small measured read workload and separate contention experiment, not production capacity certification. |
-| Appium | Implemented Android Chrome booking suite and preflight. Actual device execution is blocked; do not say it has passed. |
-| Jira | Portable real defect records and CSV are ready. Actual Jira import/use is deferred; do not list it as verified experience yet. |
-| GitHub Actions | Repeats available non-device checks on pushes/PRs; inspect the linked real run rather than assuming a workflow file passed. |
+For example, A books Maya for a 60-minute laptop session. B cannot book any overlapping part of that interval and cannot see A's description. Maya can read A's request and supply joining instructions. Staff can transfer the booking to Omar with a recorded reason; the previous provider's meeting link is cleared. A sees the update in their own time zone. Deletion from A's list cancels an eligible future reservation but retains business history.
 
-A useful real bug to explain is D02: booking succeeded in PostgreSQL but the Past filter concealed the new future record. W05 reproduced the missing card. Success now resets the view to Upcoming/Confirmed/page 1, and customer order puts recently created bookings first. Read the report, reproduce the fixed workflow and explain why persistence and visible UI state are different checks.
+The UI offers candidate starts; it is not the final authority. Two clients may read the same free time. Transactions lock customer/provider resources and PostgreSQL's GiST exclusion constraint rejects overlapping confirmed provider ranges, including different start times. Expected conflicts return409 and roll back. A failed reschedule preserves the original appointment. Availability edits are versioned and cannot strand confirmed bookings.
 
-D01 is a database lesson: explicitly seeded primary keys do not move PostgreSQL sequences. Default inserts collided until seed/migration advanced those sequences. Fixtures caught this before publication.
+The QA work includes real PostgreSQL boundary/race tests, a reusable Postman collection, SQL invariants, real browser-to-API-to-database workflows, explicit slow/outage regressions, responsive screenshots and modest k6 experiments. See VERIFICATION.md for executed source/results. Appium's Android client is implemented; actual device execution and Jira remain separate prerequisites.
 
-For concurrency, the UI is not the final authority. Two clients can read the same free slot. A partial unique index allows only one confirmed appointment for that slot; the losing transaction rolls back and returns 409. Cancellation removes the record from the index predicate. Failed rescheduling rolls back the slot update and preserves the original reservation. No SQLite substitute was used for these rules.
+Useful defects to explain: D01 (explicit seed IDs did not advance database sequences), D02 (a Past filter hid a newly booked appointment), and D03 (duplicate-time detection repeatedly formatted the entire candidate list and blocked the browser). Read the reproduction and retest evidence before presenting them.
 
-Practise: start the app; book/reload/reschedule/cancel; show customer isolation; open one Postman request/assertion; explain the SQL index; show the pytest race and one genuine defect; distinguish phone emulation from an actual Android session. Keep “implemented”, “executed”, “manually tested”, and “pending access” separate.
-
-Proposed GitHub profile entry, for later review only: “**SlotDesk — Appointment Booking QA Lab:** Built a fictional booking app with React/TypeScript, FastAPI and PostgreSQL; verified booking, ownership and concurrency using pytest, Postman CLI, SQL, Playwright and k6. Includes Docker setup, real defect reports and GitHub Actions.” Add the repository link and only say hosted CI passed after checking the actual recorded run. The owner's profile/CV has not been edited by this project.
+Describe your own work and understanding accurately. A possible project entry: “Built and tested a role-based appointment workspace using React/TypeScript, FastAPI and PostgreSQL, with provider availability, flexible sessions, time zones and transactional conflict protection. Automated API, database and browser checks using pytest, Postman, SQL, Playwright and k6; containerized with Docker and checked in GitHub Actions.” The owner worked with a coding assistant; this is independent portfolio work, not employer experience or a certification.

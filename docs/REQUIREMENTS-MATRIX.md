@@ -1,4 +1,6 @@
-# Requirements and evidence
+# Original QA-lab requirements and evidence
+
+This table records the original release. Current behavior and expanded coverage are defined by [PRODUCT-SPEC.md](PRODUCT-SPEC.md), [SCENARIO-COVERAGE.md](SCENARIO-COVERAGE.md) and the latest section of [VERIFICATION.md](VERIFICATION.md). Original Cairo/fixed-slot references below are historical.
 
 Source: owner's project brief and [Nilerobot Junior QA Engineer advert](https://nilerobot.com/careers/junior-qa-engineer). This is independent portfolio practice. Results and hosted links are in [VERIFICATION.md](VERIFICATION.md); manual case designs are not all manually executed.
 

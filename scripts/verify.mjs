@@ -113,6 +113,8 @@ run("Backend lint, format, PostgreSQL behavior tests", "docker", [
   "run",
   "--rm",
   "--no-deps",
+  "-e",
+  "PYTHONPATH=/app/src",
   "-v",
   `${root}/backend:/app`,
   "qa-api",

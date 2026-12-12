@@ -33,7 +33,9 @@ for (const [name, options] of [
 ]) {
   const page = await browser.newPage(options);
   await page.goto("http://127.0.0.1:5188");
-  await page.getByRole("link", { name: "SlotDesk", exact: true }).waitFor();
+  await page
+    .getByRole("link", { name: "SlotDesk home", exact: true })
+    .waitFor();
   await page.screenshot({
     path: `docs/screenshots/${name}-login.png`,
     fullPage: true,
@@ -145,7 +147,7 @@ for (const width of [320, 393, 768, 1024, 1440]) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.locator(".slots button").first().waitFor();
   await page.locator(".slots button").first().click();
-  if (width <= 760)
+  if (width <= 700)
     await expect(
       page.getByRole("button", { name: "Review appointment", exact: true }),
     ).toBeInViewport();
@@ -173,10 +175,7 @@ for (const width of [320, 393, 768, 1024, 1440]) {
     .selectOption("staff@example.test");
   await page.getByLabel("Password", { exact: true }).fill(password);
   const staffResponse = page.waitForResponse(
-    (r) =>
-      r.url().includes("/api/appointments?") &&
-      r.url().includes("staff=true") &&
-      r.status() === 200,
+    (r) => r.url().includes("/api/appointments?") && r.status() === 200,
   );
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const staffData = await (await staffResponse).json();
@@ -184,6 +183,34 @@ for (const width of [320, 393, 768, 1024, 1440]) {
     staffData.items.length,
   );
   await check("staff");
+  for (const [tab, view, heading] of [
+    ["Availability", "availability", "Your working week."],
+    ["Services & providers", "catalog", "What you offer. Who delivers it."],
+    ["Updates", "updates", /unread updates/],
+    ["Account", "account", "Local time, wherever you are."],
+  ]) {
+    await page.getByRole("button", { name: tab, exact: true }).click();
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    if (view === "catalog")
+      await expect(page.locator(".catalog-card").first()).toBeVisible();
+    if (view === "updates")
+      await expect(
+        page.getByText("Loading updates…", { exact: true }),
+      ).toHaveCount(0);
+    await check(view);
+    if (width === 1440 && ["availability", "catalog"].includes(view))
+      await page.screenshot({
+        path: `docs/screenshots/desktop-${view}.png`,
+        fullPage: true,
+        animations: "disabled",
+      });
+    if (width === 320 && view === "availability")
+      await page.screenshot({
+        path: ".local/availability-320.png",
+        fullPage: true,
+        animations: "disabled",
+      });
+  }
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.close();
 }
@@ -203,5 +230,5 @@ writeFileSync(
 );
 await browser.close();
 console.log(
-  "Captured real QA screens and passed 20 responsive checks (320–1440px), without booking or exposing credentials.",
+  "Captured real QA screens and passed 40 responsive checks (320–1440px), without booking or exposing credentials.",
 );
