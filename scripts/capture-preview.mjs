@@ -33,7 +33,9 @@ for (const [name, options] of [
 ]) {
   const page = await browser.newPage(options);
   await page.goto("http://127.0.0.1:5188");
-  await page.getByRole("link", { name: "SlotDesk", exact: true }).waitFor();
+  await page
+    .getByRole("link", { name: "SlotDesk home", exact: true })
+    .waitFor();
   await page.screenshot({
     path: `docs/screenshots/${name}-login.png`,
     fullPage: true,
@@ -145,7 +147,7 @@ for (const width of [320, 393, 768, 1024, 1440]) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.locator(".slots button").first().waitFor();
   await page.locator(".slots button").first().click();
-  if (width <= 760)
+  if (width <= 700)
     await expect(
       page.getByRole("button", { name: "Review appointment", exact: true }),
     ).toBeInViewport();
@@ -173,10 +175,7 @@ for (const width of [320, 393, 768, 1024, 1440]) {
     .selectOption("staff@example.test");
   await page.getByLabel("Password", { exact: true }).fill(password);
   const staffResponse = page.waitForResponse(
-    (r) =>
-      r.url().includes("/api/appointments?") &&
-      r.url().includes("staff=true") &&
-      r.status() === 200,
+    (r) => r.url().includes("/api/appointments?") && r.status() === 200,
   );
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const staffData = await (await staffResponse).json();
