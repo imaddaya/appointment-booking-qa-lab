@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Api,
   Provider,
@@ -40,6 +40,7 @@ export function Catalog({
 }) {
   const [tick, setTick] = useState(0),
     [mode, setMode] = useState("services"),
+    [status, setStatus] = useState("active"),
     [draft, setDraft] = useState<ServiceDraft | null>(null),
     [person, setPerson] = useState<ProviderDraft | null>(null),
     [busy, setBusy] = useState(false),
@@ -87,6 +88,22 @@ export function Catalog({
     }
   }
   const editor = draft || person;
+  const visibleServices = services.data.filter(
+    (s) => status === "all" || s.active === (status === "active"),
+  );
+  const visibleProviders = providers.data.filter(
+    (p) => status === "all" || p.active === (status === "active"),
+  );
+  const total =
+    mode === "services" ? visibleServices.length : visibleProviders.length;
+  useEffect(() => {
+    if (
+      !services.loading &&
+      !providers.loading &&
+      page > Math.max(1, Math.ceil(total / 10))
+    )
+      setPage(Math.max(1, Math.ceil(total / 10)));
+  }, [total, page, services.loading, providers.loading]);
   return (
     <section className="panel">
       <div className="panel-top">
@@ -100,6 +117,7 @@ export function Catalog({
             disabled={busy || !!editor}
             onClick={() => {
               setMode("services");
+              setStatus("active");
               setPage(1);
             }}
           >
@@ -110,6 +128,7 @@ export function Catalog({
             disabled={busy || !!editor}
             onClick={() => {
               setMode("providers");
+              setStatus("active");
               setPage(1);
             }}
           >
@@ -122,6 +141,25 @@ export function Catalog({
         their own hours and joining instructions.
       </p>
       <ErrorBox error={error || services.error || providers.error} />
+      {!editor && (
+        <label className="provider-picker">
+          Catalog status
+          <select
+            aria-label="Catalog status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="active">Active only</option>
+            <option value="inactive">
+              {mode === "services" ? "Archived only" : "Retired only"}
+            </option>
+            <option value="all">All records</option>
+          </select>
+        </label>
+      )}
       {editor ? (
         <form
           className="catalog-form"
@@ -416,7 +454,7 @@ export function Catalog({
           ) : (
             <div className="catalog-grid">
               {mode === "services"
-                ? services.data.slice((page - 1) * 10, page * 10).map((s) => (
+                ? visibleServices.slice((page - 1) * 10, page * 10).map((s) => (
                     <article className="catalog-card" key={s.id}>
                       <div className="panel-top">
                         <h3>{s.name}</h3>
@@ -450,58 +488,75 @@ export function Catalog({
                       </button>
                     </article>
                   ))
-                : providers.data.slice((page - 1) * 10, page * 10).map((p) => (
-                    <article className="catalog-card" key={p.id}>
-                      <div className="panel-top">
-                        <h3>{p.name}</h3>
-                        <span className="tag">
-                          {p.active ? "Active" : "Retired"}
-                        </span>
-                      </div>
-                      <p>{p.email}</p>
-                      <small>
-                        {p.service_ids
-                          .map(
-                            (id) =>
-                              services.data.find((s) => s.id === id)?.name,
-                          )
-                          .join(", ")}{" "}
-                        · {p.timezone}
-                      </small>
-                      <small>
-                        {p.availability_configured
-                          ? "Working hours configured"
-                          : "No weekly hours yet"}{" "}
-                        · {p.buffer_minutes}-minute buffer
-                      </small>
-                      <button
-                        className="quiet"
-                        onClick={() =>
-                          setPerson({
-                            id: p.id,
-                            name: p.name,
-                            email: p.email || "",
-                            initial_password: "",
-                            service_ids: p.service_ids,
-                            active: p.active,
-                            timezone: p.timezone,
-                          })
-                        }
-                      >
-                        Edit provider
-                      </button>
-                    </article>
-                  ))}
+                : visibleProviders
+                    .slice((page - 1) * 10, page * 10)
+                    .map((p) => (
+                      <article className="catalog-card" key={p.id}>
+                        <div className="panel-top">
+                          <h3>{p.name}</h3>
+                          <span className="tag">
+                            {p.active ? "Active" : "Retired"}
+                          </span>
+                        </div>
+                        <p>{p.email}</p>
+                        <small>
+                          {p.service_ids
+                            .map(
+                              (id) =>
+                                services.data.find((s) => s.id === id)?.name,
+                            )
+                            .join(", ")}{" "}
+                          · {p.timezone}
+                        </small>
+                        <small>
+                          {p.availability_configured
+                            ? "Working hours configured"
+                            : "No weekly hours yet"}{" "}
+                          · {p.buffer_minutes}-minute buffer
+                        </small>
+                        <button
+                          className="quiet"
+                          onClick={() =>
+                            setPerson({
+                              id: p.id,
+                              name: p.name,
+                              email: p.email || "",
+                              initial_password: "",
+                              service_ids: p.service_ids,
+                              active: p.active,
+                              timezone: p.timezone,
+                            })
+                          }
+                        >
+                          Edit provider
+                        </button>
+                      </article>
+                    ))}
             </div>
           )}
           <Pager
             page={page}
             total={
-              mode === "services" ? services.data.length : providers.data.length
+              mode === "services"
+                ? visibleServices.length
+                : visibleProviders.length
             }
             size={10}
             set={setPage}
           />
+          {!services.loading && !providers.loading && !total && (
+            <p className="empty-state">
+              No{" "}
+              {status === "active"
+                ? "active"
+                : status === "inactive"
+                  ? mode === "services"
+                    ? "archived"
+                    : "retired"
+                  : "matching"}{" "}
+              {mode} to display.
+            </p>
+          )}
         </>
       )}
     </section>

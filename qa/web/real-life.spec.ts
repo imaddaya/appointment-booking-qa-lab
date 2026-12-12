@@ -211,6 +211,52 @@ test("W10 complete business setup, provider hours, customer booking and retained
         )
       ).json(),
     ).toEqual([]);
+    await nav(page, "Services & providers");
+    await nav(page, "Services");
+    const serviceCard = page.locator(".catalog-card").filter({
+      has: page.getByRole("heading", { name: serviceName, exact: true }),
+    });
+    await serviceCard
+      .getByRole("button", { name: "Edit service", exact: true })
+      .click();
+    await page
+      .getByRole("checkbox", {
+        name: "Available for new bookings",
+        exact: true,
+      })
+      .uncheck();
+    await nav(page, "Save service");
+    await expect(
+      page.getByRole("button", { name: "Add service", exact: true }),
+    ).toBeEnabled();
+    await expect(serviceCard).toHaveCount(0);
+    await page
+      .getByLabel("Catalog status", { exact: true })
+      .selectOption("inactive");
+    const nextCatalogPage = page.getByRole("button", {
+      name: "Next",
+      exact: true,
+    });
+    while (
+      (await serviceCard.count()) === 0 &&
+      (await nextCatalogPage.isEnabled())
+    )
+      await nextCatalogPage.click();
+    await expect(serviceCard).toContainText("Archived");
+    await serviceCard
+      .getByRole("button", { name: "Edit service", exact: true })
+      .click();
+    await page
+      .getByRole("checkbox", {
+        name: "Available for new bookings",
+        exact: true,
+      })
+      .check();
+    await nav(page, "Save service");
+    await page
+      .getByLabel("Catalog status", { exact: true })
+      .selectOption("active");
+    await expect(serviceCard).toContainText("Active");
   } finally {
     if (aid)
       await request.post(base + "/appointments/" + aid + "/cancel", {
