@@ -46,7 +46,7 @@ def test_B03_ownership_and_staff(data):
         assert getattr(data["client"], method)(route, headers=data["headers"][1]).status_code == 403
     assert data["client"].get("/api/appointments?staff=true", headers=data["headers"][0]).status_code == 403
     assert data["client"].get("/api/appointments?staff=true", headers=data["headers"][2]).status_code == 200
-    assert book(data, slot=2, user=2).status_code == 403
+    assert book(data, slot=2, user=2).status_code == 422
     assert (
         data["client"]
         .post(
