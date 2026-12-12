@@ -10,12 +10,29 @@ React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · P
 
 ## Start locally
 
-Install Docker Desktop and Node.js 24. Start Docker Desktop, then run in this repository:
+### 1. Download this version
+
+Install **Git** and **Docker Desktop**, and start Docker Desktop with Linux containers. The application itself runs inside Docker; host **Node.js 24 and npm** are needed only for the QA commands below.
+
+This expanded version is currently on `codex/real-life-booking` ([draft PR #3](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3)), rather than the default main branch. In a new parent folder, run:
+
+```powershell
+git clone --branch codex/real-life-booking --single-branch https://github.com/imaddaya/appointment-booking-qa-lab.git
+cd appointment-booking-qa-lab
+```
+
+If you already have the author's working copy, use it as it is; do not replace its files, reset its branch or overwrite its `.env`.
+
+### 2. Start the application
+
+From the repository root in PowerShell:
 
 ```powershell
 ./scripts/setup.ps1
 docker compose --env-file .env -f infra/compose.yaml up -d --build
 ```
+
+### 3. Sign in and try the roles
 
 Open **[SlotDesk](http://127.0.0.1:5187)**. The sign-in screen has six demo accounts. Copy the value after `DEMO_PASSWORD=` from your local `.env` file into Password. Never upload that file. You can also create a customer account with your own password.
 
@@ -28,7 +45,11 @@ Open **[SlotDesk](http://127.0.0.1:5187)**. The sign-in screen has six demo acco
 | Lina / `lina@example.test` | Design consultation provider. |
 | Staff / `staff@example.test` | Business-wide schedule, customer assistance, catalog and provider administration. |
 
-Linux/WSL: run `bash scripts/setup.sh`, then the same Docker command. Docker supplies Python, PostgreSQL and the built frontend. Setup preserves existing secrets and accounts. Migrations preserve existing appointments; the seed does not overwrite edited services or working hours.
+Linux/WSL: use the same clone commands, then run `bash scripts/setup.sh` (requires OpenSSL), followed by the same Docker command. Docker supplies Python, PostgreSQL and the built frontend. Setup preserves existing secrets and accounts. Migrations preserve existing appointments; the seed does not overwrite edited services or working hours.
+
+The first build may take several minutes while Docker downloads dependencies. Open the web address only after the services start. To inspect startup, run `docker compose --env-file .env -f infra/compose.yaml ps` and check the API's [readiness endpoint](http://127.0.0.1:8187/api/ready). A successful response is `{"status":"ready"}`. Start with Customer A, then try Maya and Staff using the table above.
+
+This is a local website on **your** computer. No public URL, private Jira access, Android SDK or access to the author's laptop is required to use it. Appium's device prerequisites apply only to its separate mobile test suite.
 
 ## A real-life walkthrough
 
