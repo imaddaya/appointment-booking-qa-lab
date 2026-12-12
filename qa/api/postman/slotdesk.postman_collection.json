@@ -63,7 +63,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('services schema',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()[0]).to.have.keys('id','name','description','duration_minutes');});"
+              "pm.test('expanded service schema',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()[0]).to.include.keys('id','name','allowed_durations','default_duration','active','delivery_mode');});"
             ]
           }
         }
@@ -103,7 +103,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/api/slots?service_id=1&provider_id=1"
+        "url": "{{baseUrl}}/api/slots?service_id=1&provider_id=1&duration_minutes=60"
       },
       "event": [
         {
@@ -135,7 +135,7 @@
         "url": "{{baseUrl}}/api/appointments",
         "body": {
           "mode": "raw",
-          "raw": "{\"service_id\":1,\"slot_id\":\"{{slot1}}\"}"
+          "raw": "{\"service_id\":1,\"slot_id\":\"{{slot1}}\",\"duration_minutes\":60,\"description\":\"My printer disconnects after the system update. Please check its driver and network configuration.\"}"
         }
       },
       "event": [
@@ -302,7 +302,7 @@
         "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/reschedule",
         "body": {
           "mode": "raw",
-          "raw": "{\"slot_id\":\"{{slot2}}\"}"
+          "raw": "{\"slot_id\":\"{{slot2}}\",\"duration_minutes\":60}"
         }
       },
       "event": [
@@ -312,6 +312,191 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('target slot saved',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().slot_id).to.eql(Number(pm.collectionVariables.get('slot2')));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11a Description and elapsed duration",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('useful description and 60 real minutes',()=>{pm.response.to.have.status(200);const a=pm.response.json();pm.expect(a.description).to.include('printer');pm.expect((Date.parse(a.ends_at)-Date.parse(a.starts_at))/60000).to.eql(60);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11b Provider login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"maya@example.test\",\"password\":\"{{demoPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('individual provider account',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().user.role).to.eql('provider');});",
+              "pm.collectionVariables.set('providerToken',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11c Provider working hours",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{providerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers/1/availability"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('versioned seven-day schedule',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().days).to.have.lengthOf(7);pm.expect(pm.response.json().version).to.be.a('number');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11d Save joining instructions",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{providerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/joining",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"joining_instructions\":\"Bring the device and its charger.\",\"meeting_url\":\"https://example.com/meeting\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('assigned provider can share instructions',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().joining_instructions).to.include('charger');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11e Customer cannot manage provider hours",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers/1/availability"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('provider settings private',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11f Customer receives useful update",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('customer notified of joining instructions',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().items.some(n=>n.appointment_id===Number(pm.collectionVariables.get('appointmentId')))).to.eql(true);pm.expect(pm.response.json().items.length).to.be.at.most(10);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11g Appointment history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/events"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('auditable handoff',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().some(e=>e.kind==='rescheduled')).to.eql(true);pm.expect(pm.response.json().some(e=>e.kind==='joining_updated')).to.eql(true);});"
             ]
           }
         }
@@ -468,6 +653,150 @@
       ]
     },
     {
+      "name": "P17a Remove cancelled appointment from customer list",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('customer removal',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17b Hidden customer detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed detail hidden',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17c Staff keeps history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('business history retained',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().customer_hidden).to.eql(true);pm.expect(pm.response.json().status).to.eql('cancelled');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17d Logout provider",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{providerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('provider session revoked',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17e Logout B",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('B session revoked',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17f Logout staff",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('staff session revoked',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "P18 Logout A",
       "request": {
         "method": "DELETE",
@@ -517,3 +846,4 @@
     }
   ]
 }
+

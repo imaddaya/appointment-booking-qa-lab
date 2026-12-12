@@ -1,63 +1,82 @@
-# SlotDesk · Appointment Booking QA Lab
+# SlotDesk - Appointment Booking QA Lab
 
-A fictional service-booking app and a practical QA portfolio by Imadeddine Dayeh. Customers book, review, reschedule and cancel appointments; staff inspect a filtered schedule. PostgreSQL prevents two active bookings of the same slot, including concurrent requests.
+An appointment workspace and QA portfolio by Imadeddine Dayeh. Customers describe a problem and book a suitable session. Providers publish their working hours, manage time off and prepare for assigned appointments. Staff maintain services and providers, assist customers and coordinate the business schedule.
 
-## Choose the version to review
+React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pytest · Postman CLI · Playwright · k6 · Docker Compose · GitHub Actions · Jira.
 
-The default `main` branch contains the original booking demo. The expanded customer/provider/staff application is published on [`codex/real-life-booking`](https://github.com/imaddaya/appointment-booking-qa-lab/tree/codex/real-life-booking), currently [draft PR #3](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3). Its README has the six-account walkthrough, provider availability, variable appointment durations and verified Jira records. The expanded branch's [hosted verification](https://github.com/imaddaya/appointment-booking-qa-lab/actions/runs/49013503443) passed; actual Appium Android-device execution remains pending.
+![Running booking screen](docs/screenshots/desktop-booking.png)
 
-To review the expanded version in a **new folder**:
+[Feature inventory and role permissions](docs/PRODUCT-SPEC.md) · [28 real-life scenarios](docs/REAL-LIFE-SCENARIOS.md) · [Step-by-step click guide](docs/CLICK-GUIDE.md) · [Observed verification](docs/VERIFICATION.md)
 
-```powershell
-git clone --branch codex/real-life-booking --single-branch https://github.com/imaddaya/appointment-booking-qa-lab.git
-cd appointment-booking-qa-lab
-```
+## Start locally
 
-Then follow [that version's start instructions](https://github.com/imaddaya/appointment-booking-qa-lab/blob/codex/real-life-booking/README.md#start-locally). There is no hosted public website: each reviewer starts their own local copy. No access to the author's laptop or private Jira is needed.
+### 1. Download this version
 
-The instructions and feature description below apply to **main**, the original demo.
+Install **Git** and **Docker Desktop**, and start Docker Desktop with Linux containers. The application itself runs inside Docker; host **Node.js 24 and npm** are needed only for the QA commands below.
 
-React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pytest · Postman CLI · Playwright · k6 · Docker Compose · GitHub Actions. Android Chrome automation is implemented with Appium/UiAutomator2/WebdriverIO; its device run requires an Android SDK/device. Jira is deferred until the owner is ready.
-
-![Running desktop booking screen](docs/screenshots/desktop-booking.png)
-
-The refreshed interface includes a clear three-step booking flow, readable appointment cards, date navigation and a responsive summary. [Sign-in](docs/screenshots/desktop-login.png) · [Appointments](docs/screenshots/desktop-appointments.png) · [Staff](docs/screenshots/desktop-staff.png) · [Phone](docs/screenshots/phone-booking.png).
-
-## Start on Windows
-
-For a fresh copy of the original main release, install Git and Docker Desktop, start Docker Desktop with Linux containers, then open PowerShell:
+In a new parent folder, run:
 
 ```powershell
 git clone https://github.com/imaddaya/appointment-booking-qa-lab.git
 cd appointment-booking-qa-lab
 ```
 
-From that repository folder:
+For an existing checkout, keep your `.env` and database volume. Setup preserves generated secrets and existing records.
+
+### 2. Start the application
+
+From the repository root in PowerShell:
 
 ```powershell
 ./scripts/setup.ps1
 docker compose --env-file .env -f infra/compose.yaml up -d --build
 ```
 
-Open **[SlotDesk](http://127.0.0.1:5187)**. Open the local `.env` file and copy only the value after `DEMO_PASSWORD=` into the password box. Pick Customer A, Customer B or Staff. All three use this local generated password. Never upload `.env`.
+### 3. Sign in and try the roles
 
-Linux/WSL: run `bash scripts/setup.sh`, then the same Docker command. Docker supplies Python, PostgreSQL and the built frontend; no host Python is required. First start downloads the pinned images/dependencies. Rerunning setup preserves an existing `.env`.
+Open **[SlotDesk](http://127.0.0.1:5187)**. The sign-in screen has six demo accounts. Copy the value after `DEMO_PASSWORD=` from your local `.env` file into Password. Never upload that file. You can also create a customer account with your own password.
 
-## Five-minute hands-on demo
+| Sign-in | What the role does |
+|---|---|
+| Customer A / `a@example.test` | Books and manages only their own appointments. |
+| Customer B / `b@example.test` | A separate customer, useful for checking privacy and occupied times. |
+| Maya / `maya@example.test` | Provider for Device setup; sets her hours and handles her assigned bookings. |
+| Omar / `omar@example.test` | Another Device setup provider with his own hours and bookings. |
+| Lina / `lina@example.test` | Design consultation provider. |
+| Staff / `staff@example.test` | Business-wide schedule, customer assistance, catalog and provider administration. |
 
-1. Sign in as **Customer A**. Expect available times for **Device setup / Maya Hassan**, with dates explicitly in **Africa/Cairo**.
-2. Click a time, then **Review appointment**. Check the service, provider and time in the summary. Nothing is reserved yet.
-3. Click **Confirm booking**. Expect a success message with a reference number and your confirmed appointment in **My appointments**. Newest bookings appear first; five records are shown per page.
-4. Click **Appointment details** to see its reference and UTC instant. Reload, open **My appointments** and select **Confirmed** if necessary: the booking is stored in PostgreSQL.
-5. Click **Reschedule**, choose another time, review, then **Confirm reschedule**. Expect the same reference with the new time. The old time becomes available. An unavailable target leaves the original reservation intact.
-6. Click **Cancel appointment**, then **Keep appointment** to dismiss the confirmation. Open it again and click **Confirm cancellation**. Expect a cancellation message. Select **Cancelled** to inspect the record. The time can be booked again.
-7. Sign out and sign in as **Customer B**. Customer A's bookings are absent. Sign in as **Staff** to inspect all customers' schedules and filter by provider, date and status. Staff cannot book on a customer's behalf.
+Linux/WSL: use the same clone commands, then run `bash scripts/setup.sh` (requires OpenSSL), followed by the same Docker command. Docker supplies Python, PostgreSQL and the built frontend. Setup preserves existing secrets and accounts. Migrations preserve existing appointments; the seed does not overwrite edited services or working hours.
 
-See the [detailed click guide](docs/CLICK-GUIDE.md), [test cases](qa/manual/test-cases.md), and [verification record](docs/VERIFICATION.md).
+The first build may take several minutes while Docker downloads dependencies. Open the web address only after the services start. To inspect startup, run `docker compose --env-file .env -f infra/compose.yaml ps` and check the API's [readiness endpoint](http://127.0.0.1:8187/api/ready). A successful response is `{"status":"ready"}`. Start with Customer A, then try Maya and Staff using the table above.
 
-## Run the checks
+The application runs locally on your computer. Docker supplies its runtime and database. Start with the [ten-minute walkthrough](docs/CLICK-GUIDE.md#ten-minute-walkthrough).
 
-Install Node.js 24 and npm for the QA tools. They are not needed on the host just to run the Dockerized demo. After starting Docker, install project-local QA tools and browser binaries:
+## A real-life walkthrough
+
+1. Sign in as **Customer A**. Choose Device setup, Maya and **60 minutes**. Write: “My laptop loses Wi-Fi every ten minutes. Please check the adapter and explain repair options.” Choose an available date/time.
+2. Click **Review appointment**. Check the full start/end, duration, provider, description and time zone. Click **Confirm booking** to reserve it. Expect a reference and the appointment in My appointments.
+3. Open **Appointment details**. The description is prominent; joining instructions and history are here. UTC timestamps are available under a separate technical disclosure.
+4. Sign out and sign in as **Maya**. My schedule contains her assigned booking. In its details, add joining instructions. **Availability** manages her weekly windows, lunch breaks, buffers and date exceptions.
+5. As **Customer B**, inspect the same provider/date. A's reserved interval is unavailable, including overlapping start times. B cannot see A's details. Omar may have a free time instead.
+6. As **Staff**, inspect all business appointments, book for an existing customer, or move/cancel with a reason. Services & providers creates and edits offerings and provider accounts. New providers need working hours before anyone can book.
+7. As A, read **Updates**, reschedule, cancel or **Delete appointment**. Deletion hides it from A and cancels an eligible future reservation; staff retain the history. Change the display time zone in **Account** without moving the actual appointment.
+
+The [detailed guide](docs/CLICK-GUIDE.md) explains every click, expected result and reason, including the provider's first-time setup.
+
+## Booking rules
+
+- Service-approved durations: **15–120 minutes**, in 15-minute steps. Initial services offer 30/60 or 30/45/60 minutes.
+- Book **1 hour to 90 days ahead**. Customer rescheduling/cancellation closes one hour before the start. Staff/providers can cancel nearer a future start with a reason.
+- Provider-local weekly hours, up to four windows/day; empty days are closed. Dated closed/custom exceptions override weekly hours. Buffers are 0–60 minutes.
+- Provider, customer and buffer overlap checks run inside transactions. PostgreSQL's GiST exclusion constraint protects confirmed provider intervals even when their start times differ.
+- Availability edits cannot strand confirmed appointments. Schedule versions prevent one editor silently overwriting another.
+- Users select an IANA display time zone. Provider working zones are separate. UTC instants stay fixed across viewing-zone and daylight saving changes.
+- Providers/staff add joining instructions and record completed/no-show outcomes after a session ends. Customer-authored descriptions, booking snapshots and history remain distinct.
+- Lists show five appointments, or ten notifications/exceptions/catalog records per page. Search and filters have cancellation guards against stale responses.
+
+This version serves one business. In-app updates are implemented; email/SMS, payments, video hosting and multi-business tenancy are separate future integrations. [Defect reports](qa/defects/README.md) include reproduction steps, fixes and regression evidence. Three reports also have [Jira records](docs/JIRA.md).
+
+## Run verification
 
 ```powershell
 $env:APPIUM_SKIP_CHROMEDRIVER_INSTALL='1'
@@ -67,34 +86,23 @@ npx playwright install chromium firefox
 npm run verify
 ```
 
-Linux: use `APPIUM_SKIP_CHROMEDRIVER_INSTALL=1 npm ci --ignore-scripts`; CI also installs browser system dependencies with `npx playwright install --with-deps chromium firefox`.
+Linux: use `APPIUM_SKIP_CHROMEDRIVER_INSTALL=1 npm ci --ignore-scripts`; CI installs browser system dependencies with `npx playwright install --with-deps chromium firefox`.
 
-`npm run verify` builds/checks TypeScript and formatting, starts isolated QA services, runs backend lint/pytest, the real Postman CLI collection, all three Playwright projects, SQL invariants, and small k6 smoke/load/contention experiments. It exits nonzero on failure and explicitly lists Appium/Jira as not run. The PowerShell/bash wrappers are `scripts/verify-local.ps1` and `scripts/verify-local.sh`.
+Verification builds/checks TypeScript and formatting, starts demo and isolated QA services, runs Ruff/pytest against PostgreSQL, the Postman CLI collection, Chromium/Firefox/Pixel 7 browser checks, SQL invariants and modest k6 smoke/read/contention tests. Failures exit nonzero. The [verification record](docs/VERIFICATION.md) identifies the executed suites and evidence.
 
-Automated checks use **slotdesk_test**, **http://127.0.0.1:5188** and **http://127.0.0.1:8188**. Your interactive demo uses **slotdesk**, **5187** and **8187**. PostgreSQL has no host port. Never point performance checks at another service. QA users and data are fictional; cancelled run records can accumulate in the QA database, which is separate from your demo.
+Interactive demo: database **slotdesk**, web **5187**, API **8187**. Automated tests: **slotdesk_test**, web **5188**, API **8188**. PostgreSQL has no host port. QA records never appear in the interactive demo. Raw traces, credentials, backups and runtime environments stay ignored under `.local/`.
 
-Individual commands and Android prerequisites: [testing guide](docs/TESTING.md). Importable files: [Postman collection](qa/api/postman/slotdesk.postman_collection.json) and [credential-free environment](qa/api/postman/local.postman_environment.json).
+[Testing commands](docs/TESTING.md) · [API guide](docs/API.md) · [Local OpenAPI](http://127.0.0.1:8187/docs) · [Postman collection](qa/api/postman/slotdesk.postman_collection.json) · [Defect evidence](qa/defects/README.md)
 
-## How it works
-
-The browser calls relative `/api` URLs through nginx. FastAPI authenticates opaque two-hour tokens (only their SHA-256 digests are stored) and verifies Argon2 password hashes. SQLAlchemy transactions write appointments into PostgreSQL. A partial unique index on confirmed `slot_id` reservations enforces availability; integrity conflicts return HTTP 409 after rollback. Alembic manages schema changes. No real email, payments, AI or external calendars are involved.
-
-Maya Hassan and Omar Nabil offer **Device setup**. Lina Adel offers **Design consultation**. All appointments last 30 minutes. Seed adds 21 days of fictional slots in Cairo at 09:00, 10:00, 11:00, 13:00, 14:00 and 15:00. Only future confirmed appointments can change. Repeating cancellation returns the existing cancelled record without changing anything. Staff schedules sort by appointment time; customer lists sort by most recently booked first.
-
-API documentation: [local OpenAPI](http://127.0.0.1:8187/docs) and [API guide](docs/API.md). [Requirements matrix](docs/REQUIREMENTS-MATRIX.md) · [interview notes](docs/INTERVIEW-NOTES.md) · [actual defect records](qa/defects/README.md).
-
-## Useful commands and troubleshooting
+## Troubleshooting and stopping
 
 ```powershell
-# Status and project logs
 docker compose --env-file .env -f infra/compose.yaml ps
 docker compose --env-file .env -f infra/compose.yaml logs --tail 40 api migrate
-# Add future slots again without deleting existing appointments
-docker compose --env-file .env -f infra/compose.yaml run --rm migrate
-# Stop only this project, preserving its volume
+# Stop this project and preserve its data volume:
 docker compose --env-file .env -f infra/compose.yaml --profile qa down
 ```
 
-If the app cannot connect, start Docker Desktop and wait for the engine, then rerun start. If the password fails, use the value from this repository's `.env`, not a test-tool token. If dates have no times, choose another provider/date or rerun seed for fresh dates. If you change `.env` after initial seeding, existing account hashes are preserved: restore the original password; setup does not reset accounts. After two hours, sign in again. For an occupied port, inspect the owner before changing this project's loopback mappings and matching documentation. The project never requires deleting other Docker volumes.
+If the app cannot connect, wait for Docker Desktop's engine and rerun start. If a date has no available times, try another duration/provider/date and check the provider's working hours and exceptions. Seed extends the candidate cache on startup without resetting your catalog or schedule. If you changed an account's password, use its new password; changing `.env` does not reset account hashes. Expired sessions require signing in again.
 
-This is independent portfolio work informed by the [Nilerobot Junior QA Engineer advert](https://nilerobot.com/careers/junior-qa-engineer), with no employer affiliation. Actual verification and external prerequisites are recorded separately; no native Android/iOS testing or ISTQB certification is claimed.
+An independent software development and QA portfolio project.

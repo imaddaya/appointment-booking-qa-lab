@@ -1,4 +1,6 @@
-# Requirements and evidence
+# Original QA-lab requirements and evidence
+
+This table records the original release. Current behavior and expanded coverage are defined by [PRODUCT-SPEC.md](PRODUCT-SPEC.md), [SCENARIO-COVERAGE.md](SCENARIO-COVERAGE.md) and the latest section of [VERIFICATION.md](VERIFICATION.md). Original Cairo/fixed-slot references below are historical.
 
 Source: owner's project brief and [Nilerobot Junior QA Engineer advert](https://nilerobot.com/careers/junior-qa-engineer). This is independent portfolio practice. Results and hosted links are in [VERIFICATION.md](VERIFICATION.md); manual case designs are not all manually executed.
 
@@ -26,5 +28,7 @@ Source: owner's project brief and [Nilerobot Junior QA Engineer advert](https://
 | R20 | Genuine defect reporting and Jira | qa/defects reports + CSV | D01/D02 observed, fixed and retested. Real Jira import/transitions pending by owner decision. |
 | R21 | Git, GitHub, CI, documentation | feature branch/history/PR; .github/workflows/qa.yml | Local meaningful milestones and full checks; actual publication/hosted results linked in VERIFICATION.md. No simulated colleague review. |
 | R22 | Health/readiness and typed API schemas | FastAPI response models; health/ready | B09 real ready query plus explicitly controlled failure boundary; OpenAPI and API.md. |
+
+Current Jira follow-up: [KAN-4–KAN-6 and workflow evidence](JIRA.md) verify real issue creation/status transitions; KAN-7 tracks the owner walkthrough. The original R20 row above describes the earlier release.
 
 Technology pointers: React/TypeScript/Vite → frontend; FastAPI/Pydantic/SQLAlchemy → backend/src; Alembic → backend/migrations; PostgreSQL → infra/compose.yaml and qa/sql; Docker Compose → infra; pytest → backend/tests; Postman → qa/api; Playwright → qa/web; Appium/UiAutomator2/WebdriverIO → qa/mobile; k6 → qa/performance; GitHub Actions → .github/workflows. iOS/native testing and ISTQB are outside scope and not claimed.

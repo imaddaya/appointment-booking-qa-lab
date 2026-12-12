@@ -1,4 +1,6 @@
-# Frontend refresh
+# Frontend design record
+
+The current real-life expansion adds provider availability, staff catalog/assistance, account preferences and updates. The capture helper now waits for completed data and checks eight views at five widths (40 checks), with readable two-column phone navigation. See the latest VERIFICATION.md section; the original redraw notes below are historical.
 
 The interface was reviewed at desktop and phone sizes after the owner asked for a cleaner design. This revision replaces the oversized serif headings, tiny labels and pale controls with stronger typography, clearer contrast and a consistent set of local SVG icons.
 

@@ -4,7 +4,7 @@ Use Node 24 and Docker Desktop. Dependencies are project-local; Python and Postg
 
 ## One command
 
-`npm run verify` runs every available non-device check. The PowerShell/bash wrappers are `./scripts/verify-local.ps1` and `bash scripts/verify-local.sh`. Readable output and a nonzero exit code signal failures; `.local/verification.json` records check status and pending device/Jira work. A failed check stops the run. QA and demo identities/ports are fixed separately in Compose; pytest and SQL reject the demo database.
+`npm run verify` runs the configured web, API, database and performance checks. The PowerShell/bash wrappers are `./scripts/verify-local.ps1` and `bash scripts/verify-local.sh`. Readable output and a nonzero exit code signal failures; `.local/verification.json` records the tested revision, scope and check results. A failed check stops the run. QA and demo identities/ports are fixed separately in Compose; pytest and SQL reject the demo database.
 
 ## Individual commands
 
@@ -34,15 +34,15 @@ Linux uses the same commands, replacing `${PWD}` with `$(pwd)` in bind mounts, a
 
 Postman documentation consulted: [local collection runner](https://learning.postman.com/docs/postman-cli/postman-cli-collections/postman-collection-run), [authentication/configuration](https://learning.postman.com/docs/postman-cli/postman-cli-authenticate-and-configure). The wrapper runs the installed Postman CLI's JS entry point with `collection run`, local paths and `--reporters cli`; no login is requested and no cloud workspace is used. Do not add a cloud API key. `.local/postman.env.json` contains the local password and is ignored by Git. In the desktop Postman app, if installed, import the committed collection/environment, select the environment and set `demoPassword` locally, then run P01 and P02. The desktop-app import is **not yet executed**; actual CLI assertions are the API-testing evidence.
 
-Playwright uses one worker and zero retries because the account-based scenarios intentionally share the dedicated QA seed accounts. W06 provisions six bookings and cancels only its own IDs in `finally`; W04 cleans its competitor's exact ID. Successful UI scenarios cancel their own bookings. Historical cancelled QA records remain for inspection. A failed UI run may leave its own reservation; do not clear unrelated demo data. Keep performance and browser suites sequential. W03 and W08 explicitly stub only outage/latency boundaries; normal booking endpoints use the real API/database. Browser timezone is America/Los_Angeles while displayed slots must still match Cairo. Phone coverage is viewport emulation.
+Playwright uses one worker and zero retries because the account-based scenarios intentionally share the dedicated QA seed accounts. W06 provisions six bookings and cancels only its own IDs in `finally`; W04 cleans its competitor's exact ID. Successful UI scenarios cancel their own bookings. Historical cancelled QA records remain for inspection. A failed UI run may leave its own reservation; do not clear unrelated demo data. Keep performance and browser suites sequential. W03 and W08 explicitly stub only outage/latency boundaries; normal booking endpoints use the real API/database. Browser timezone is America/Los_Angeles while the initial demo profile displays Cairo; W11 changes to Tokyo and verifies the instant stays fixed. V12 covers New York daylight saving gaps/folds. Phone coverage is viewport emulation.
 
 Failed traces/screenshots live in `.local/playwright-results`; use `npx playwright show-trace PATH_TO_TRACE`. Traces may include local credentials from login traffic: keep them local. Hosted CI uploads only sanitized check/k6 summaries, never `.env`, Postman runtime environments or traces.
 
-## Android Chrome / Appium
+## Optional Android Chrome automation
 
-Actual device execution is **blocked** on this laptop: Java exists, but no Android SDK/adb or ready device was found. Appium/UiAutomator2/WebdriverIO are project-local and the TypeScript suite was checked; this does not count as a device session. iOS is outside scope.
+The optional client uses project-local Appium, UiAutomator2 and WebdriverIO. It requires an Android SDK, a ready device or emulator, Android Chrome and a matching ChromeDriver. The client was type-checked; the published verification results cover browser emulation rather than a physical-device session.
 
-Before any large installation, choose either an existing Android phone with Chrome and USB debugging, or an Android emulator. SDK/platform tools and an emulator image need several GB; virtualization is required for an emulator. Nothing needs to be exposed publicly. When the owner is ready:
+Use an Android phone with Chrome and USB debugging, or an emulator with virtualization support. SDK/platform tools and an emulator image need several GB.
 
 1. Install/configure Android SDK platform tools and set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and PATH to its `platform-tools`. Confirm `adb devices` lists the chosen device as `device`, not unauthorized/offline. Set `ANDROID_UDID` if more than one is connected.
 2. Ensure Java, Android Chrome and a ChromeDriver executable with a matching major version are available. Set `CHROMEDRIVER_PATH` to that file. No automatic unreviewed ChromeDriver download is enabled.
@@ -65,6 +65,6 @@ Linux: `export APPIUM_HOME="$PWD/.appium"`; register with `npx appium driver ins
 
 k6 only accepts this project's QA API addresses. The read load uses 5 virtual users for 30 seconds over services, availability and the customer's list. The smoke version is 1 VU/3 seconds. The separate two-request contention experiment must record exactly one 201 and one expected 409; the pytest barrier test provides the stronger independent-connection race guarantee. Only the booking request's response callback treats 409 as expected, so nominal errors remain failures. The learning budgets (p95 <1 second, nominal failures <1%) catch obvious regressions on this local stack and do not imply production capacity. Setup uses the 21-day seed; teardown cancels the exact contended reservation.
 
-## Jira
+## Defect reports
 
-Deferred by the owner. The [real defect reports and CSV](../qa/defects/README.md) are ready for later import into a Jira project they control. CSV generation alone is not evidence of Jira use.
+The [Markdown defect reports](../qa/defects/README.md) include steps, fixes and regression evidence. [Jira records](JIRA.md) demonstrate issue creation and status transitions for three reports. Neither the application nor its verification command requires Jira access.

@@ -56,7 +56,8 @@ function run(name, command, args, validate = () => {}) {
         node: process.version,
         platform: process.platform,
         results,
-        pending: ["Appium Android device run", "Jira import/retest"],
+        scope: ["web", "API", "PostgreSQL", "browser emulation", "performance"],
+        defectRecords: "docs/JIRA.md",
       },
       null,
       2,
@@ -113,6 +114,8 @@ run("Backend lint, format, PostgreSQL behavior tests", "docker", [
   "run",
   "--rm",
   "--no-deps",
+  "-e",
+  "PYTHONPATH=/app/src",
   "-v",
   `${root}/backend:/app`,
   "qa-api",
@@ -184,5 +187,5 @@ for (const [name, args, report] of [
   );
 }
 console.log(
-  "\nAll available non-device checks passed. NOT RUN: Appium Android (SDK/device required); Jira (deferred by owner).",
+  "\nAll configured automated checks passed. Summaries saved to .local/.",
 );

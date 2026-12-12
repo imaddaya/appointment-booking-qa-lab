@@ -1,12 +1,13 @@
-# Observed defects and Jira handoff
+# Observed defects and Jira records
 
-These reports describe defects actually observed during this build. They are portfolio records, not employer/team experience.
+These reports document observed application defects, their fixes and regression coverage.
 
-| ID | Finding | Severity / priority | State | Regression |
+| ID | Finding | Severity / priority | Jira state | Regression |
 |---|---|---|---|---|
-| [D01](D01-seed-sequences.md) | Explicit seed IDs leave database sequences behind. | Major / P1 | Fixed and retested locally. | B01–B09 fixture inserts; migration 002 and seed. |
-| [D02](D02-hidden-booking.md) | Past filter hides a newly confirmed future booking. | Moderate / P1 | Fixed and retested locally. | W05 in Chromium, Firefox and phone emulation. |
+| [D01](D01-seed-sequences.md) | Explicit seed IDs leave database sequences behind. | Major / P1 | [KAN-4 — Done](https://imadeddindaya.atlassian.net/browse/KAN-4) | PostgreSQL backend fixtures/tests; migration002 and seed. |
+| [D02](D02-hidden-booking.md) | Past filter hides a newly confirmed appointment. | Moderate / P1 | [KAN-5 — Done](https://imadeddindaya.atlassian.net/browse/KAN-5) | W05 in Chromium, Firefox and phone emulation. |
+| [D03](D03-time-picker-formatting.md) | Repeated time formatting blocks the booking UI. | Major / P1 | [KAN-6 — Done](https://imadeddindaya.atlassian.net/browse/KAN-6) | W01/W08; date-limited memoized rendering. |
 
-**Jira execution: pending, deferred by owner.** No issue keys or transitions are claimed. The [CSV](jira-import.csv) is ready for later import into a Jira project the owner controls. In Jira's browser interface, a project administrator can import external CSV, map Summary/Description/Issue Type/Priority/Labels, select the agreed project and review the preview before importing. Leave any unsupported optional fields unmapped. Record the actual issue keys/links and retest status in these Markdown files afterward. No Jira application download is required for a hosted Jira workspace.
+Each report includes reproduction steps, expected and actual behaviour, severity, the fix and retest evidence. [Jira records](../../docs/JIRA.md) link the three retrospective reports and verified Done transitions.
 
-The owner should reproduce D02, read its evidence and practise explaining the diagnosis in their own words before using it as a personal bug story.
+The [CSV](jira-import.csv) is an exportable fixture. The recorded Jira issues were created through the connector rather than the CSV importer.

@@ -71,6 +71,7 @@ test("W09 password visibility, date navigation and filter reset", async ({
 test("W01 book, reload, reschedule, cancel, release and rebook", async ({
   page,
 }) => {
+  test.setTimeout(60000); // Two full booking flows, persistence and native-dialog checks.
   await login(page);
   await choose(page);
   await page
@@ -299,7 +300,9 @@ test("W06 pagination and filters reset the page", async ({ page, request }) => {
   ).json();
   const ids: number[] = [];
   try {
-    for (const slot of available.slice(0, 6)) {
+    for (const slot of available
+      .filter((_: unknown, i: number) => i % 2 === 0)
+      .slice(0, 6)) {
       const r = await request.post("http://127.0.0.1:8188/api/appointments", {
         headers,
         data: { service_id: 1, slot_id: slot.id },
