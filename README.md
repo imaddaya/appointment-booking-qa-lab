@@ -2,6 +2,21 @@
 
 A fictional service-booking app and a practical QA portfolio by Imadeddine Dayeh. Customers book, review, reschedule and cancel appointments; staff inspect a filtered schedule. PostgreSQL prevents two active bookings of the same slot, including concurrent requests.
 
+## Choose the version to review
+
+The default `main` branch contains the original booking demo. The expanded customer/provider/staff application is published on [`codex/real-life-booking`](https://github.com/imaddaya/appointment-booking-qa-lab/tree/codex/real-life-booking), currently [draft PR #3](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3). Its README has the six-account walkthrough, provider availability, variable appointment durations and verified Jira records. The expanded branch's [hosted verification](https://github.com/imaddaya/appointment-booking-qa-lab/actions/runs/49013503443) passed; actual Appium Android-device execution remains pending.
+
+To review the expanded version in a **new folder**:
+
+```powershell
+git clone --branch codex/real-life-booking --single-branch https://github.com/imaddaya/appointment-booking-qa-lab.git
+cd appointment-booking-qa-lab
+```
+
+Then follow [that version's start instructions](https://github.com/imaddaya/appointment-booking-qa-lab/blob/codex/real-life-booking/README.md#start-locally). There is no hosted public website: each reviewer starts their own local copy. No access to the author's laptop or private Jira is needed.
+
+The instructions and feature description below apply to **main**, the original demo.
+
 React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pytest · Postman CLI · Playwright · k6 · Docker Compose · GitHub Actions. Android Chrome automation is implemented with Appium/UiAutomator2/WebdriverIO; its device run requires an Android SDK/device. Jira is deferred until the owner is ready.
 
 ![Running desktop booking screen](docs/screenshots/desktop-booking.png)
@@ -10,7 +25,14 @@ The refreshed interface includes a clear three-step booking flow, readable appoi
 
 ## Start on Windows
 
-Install Docker Desktop and Node.js 24, start Docker Desktop, then open PowerShell in this repository:
+For a fresh copy of the original main release, install Git and Docker Desktop, start Docker Desktop with Linux containers, then open PowerShell:
+
+```powershell
+git clone https://github.com/imaddaya/appointment-booking-qa-lab.git
+cd appointment-booking-qa-lab
+```
+
+From that repository folder:
 
 ```powershell
 ./scripts/setup.ps1
@@ -35,7 +57,7 @@ See the [detailed click guide](docs/CLICK-GUIDE.md), [test cases](qa/manual/test
 
 ## Run the checks
 
-After starting Docker, install project-local QA tools and browser binaries:
+Install Node.js 24 and npm for the QA tools. They are not needed on the host just to run the Dockerized demo. After starting Docker, install project-local QA tools and browser binaries:
 
 ```powershell
 $env:APPIUM_SKIP_CHROMEDRIVER_INSTALL='1'
