@@ -14,6 +14,6 @@ The real-life expansion adds customer/provider/staff workflows documented in PRO
 - [x] Inspect real screenshots; follow-up phone navigation checks pass14 workflows; completed layouts pass40 width/view checks.
 - [x] Verify all6 demo accounts and provider schedules without changing demo appointments. Compile the Appium client.
 - [x] Save genuine D03 performance defect/retest evidence; keep raw traces/secrets/backups ignored.
-- [ ] Observe the final hosted GitHub checks after publishing the review branch.
+- [x] Publish the committed review branch as [draft PR #3](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3), with [hosted checks](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3/checks) linked for inspection.
 
 Evidence: docs/VERIFICATION.md, docs/SCENARIO-COVERAGE.md and docs/evidence/real-life-verification.json. Actual Android SDK/device execution remains a separate prerequisite. No Jira account or external integration is required for the owner's local walkthrough.

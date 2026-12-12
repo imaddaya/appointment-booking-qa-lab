@@ -4,6 +4,8 @@ This record distinguishes executed checks from external prerequisites. The avail
 
 ## Real-life expansion · 2026-12-12
 
+Review and hosted checks: [draft PR #3](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3) · [current GitHub Checks](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3/checks). The local evidence below is separate from the live hosted result.
+
 The expanded application is running at **http://127.0.0.1:5187**. [24 feature groups and roles](PRODUCT-SPEC.md), [28 real-life scenarios](REAL-LIFE-SCENARIOS.md), [scenario-to-check mapping](SCENARIO-COVERAGE.md), and [the detailed click guide](CLICK-GUIDE.md) describe the current release. Earlier release results below are historical.
 
 Full local verification completed **2026-12-12 at17:03:53 Africa/Cairo** (15:03:53UTC), on application/QA source [`eadb7d4`](https://github.com/imaddaya/appointment-booking-qa-lab/commit/eadb7d42f14c149309ac40cd5e18b4306620bb1e). Metadata records dirty:true because documentation was being written. A subsequent narrow-navigation CSS fix (`0c19591`) passed all14 phone workflows and all40 completed-layout checks. The catalog status-filter follow-up is additionally covered by W10 on all3 browser projects. [Sanitized evidence](evidence/real-life-verification.json) distinguishes these runs.
