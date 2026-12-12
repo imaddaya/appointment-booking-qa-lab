@@ -56,9 +56,8 @@ function run(name, command, args, validate = () => {}) {
         node: process.version,
         platform: process.platform,
         results,
-        pending: ["Appium Android device run"],
-        notRunInThisCommand: ["Jira external workflow"],
-        externalEvidence: { Jira: "docs/JIRA.md" },
+        scope: ["web", "API", "PostgreSQL", "browser emulation", "performance"],
+        defectRecords: "docs/JIRA.md",
       },
       null,
       2,
@@ -188,5 +187,5 @@ for (const [name, args, report] of [
   );
 }
 console.log(
-  "\nAll available automated checks passed. NOT RUN here: Appium Android (SDK/device required); Jira external workflow (verified separately in docs/JIRA.md).",
+  "\nAll configured automated checks passed. Summaries saved to .local/.",
 );

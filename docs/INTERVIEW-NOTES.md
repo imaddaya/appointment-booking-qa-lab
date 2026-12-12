@@ -8,8 +8,19 @@ For example, A books Maya for a 60-minute laptop session. B cannot book any over
 
 The UI offers candidate starts; it is not the final authority. Two clients may read the same free time. Transactions lock customer/provider resources and PostgreSQL's GiST exclusion constraint rejects overlapping confirmed provider ranges, including different start times. Expected conflicts return409 and roll back. A failed reschedule preserves the original appointment. Availability edits are versioned and cannot strand confirmed bookings.
 
-The QA work includes real PostgreSQL boundary/race tests, a reusable Postman collection, SQL invariants, real browser-to-API-to-database workflows, explicit slow/outage regressions, responsive screenshots and modest k6 experiments. See VERIFICATION.md for executed source/results. Appium's Android client is implemented; Actual device execution remains a separate prerequisite; real Jira use is recorded in JIRA.md with issue links, fresh retests and actual status transitions.
+The QA work includes real PostgreSQL boundary/race tests, a reusable Postman collection, SQL invariants, real browser-to-API-to-database workflows, explicit slow/outage regressions, responsive screenshots and modest k6 experiments. See VERIFICATION.md for executed source/results. Three defect-reporting examples are linked in JIRA.md.
 
 Useful defects to explain: D01 (explicit seed IDs did not advance database sequences), D02 (a Past filter hid a newly booked appointment), and D03 (duplicate-time detection repeatedly formatted the entire candidate list and blocked the browser). Read the reproduction and retest evidence before presenting them.
 
-Describe your own work and understanding accurately. A possible project entry: “Built and tested a role-based appointment workspace using React/TypeScript, FastAPI and PostgreSQL, with provider availability, flexible sessions, time zones and transactional conflict protection. Automated API, database and browser checks using pytest, Postman, SQL, Playwright and k6; containerized with Docker and checked in GitHub Actions.” The owner worked with a coding assistant; this is independent portfolio work, not employer experience or a certification.
+## Questions to practise
+
+- How do the customer, provider and staff permissions differ?
+- Why can two clients see the same free time, and which database constraint prevents double booking?
+- How does a failed reschedule preserve the original appointment?
+- Why are UTC instants and provider working time zones stored separately?
+- What does W05 verify, and why did the Past filter conceal a successful booking?
+- Which checks belong in pytest, Postman, SQL, Playwright and k6?
+- What does phone browser emulation cover, and what does it leave untested?
+- How do Docker Compose and GitHub Actions make the application reproducible?
+
+Use the source, test cases and observed results to explain each answer.

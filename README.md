@@ -1,8 +1,8 @@
-# SlotDesk · Appointment Booking QA Lab
+# SlotDesk - Appointment Booking QA Lab
 
 An appointment workspace and QA portfolio by Imadeddine Dayeh. Customers describe a problem and book a suitable session. Providers publish their working hours, manage time off and prepare for assigned appointments. Staff maintain services and providers, assist customers and coordinate the business schedule.
 
-React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pytest · Postman CLI · Playwright · k6 · Docker Compose · GitHub Actions · Jira. Android Chrome automation uses Appium/UiAutomator2/WebdriverIO; actual device execution requires an Android SDK/device. **[Real Jira records and workflow](docs/JIRA.md)** track three verified historical defects and the owner walkthrough.
+React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pytest · Postman CLI · Playwright · k6 · Docker Compose · GitHub Actions · Jira.
 
 ![Running booking screen](docs/screenshots/desktop-booking.png)
 
@@ -14,14 +14,14 @@ React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · P
 
 Install **Git** and **Docker Desktop**, and start Docker Desktop with Linux containers. The application itself runs inside Docker; host **Node.js 24 and npm** are needed only for the QA commands below.
 
-This expanded version is currently on `codex/real-life-booking` ([draft PR #3](https://github.com/imaddaya/appointment-booking-qa-lab/pull/3)), rather than the default main branch. In a new parent folder, run:
+In a new parent folder, run:
 
 ```powershell
-git clone --branch codex/real-life-booking --single-branch https://github.com/imaddaya/appointment-booking-qa-lab.git
+git clone https://github.com/imaddaya/appointment-booking-qa-lab.git
 cd appointment-booking-qa-lab
 ```
 
-If you already have the author's working copy, use it as it is; do not replace its files, reset its branch or overwrite its `.env`.
+For an existing checkout, keep your `.env` and database volume. Setup preserves generated secrets and existing records.
 
 ### 2. Start the application
 
@@ -49,7 +49,7 @@ Linux/WSL: use the same clone commands, then run `bash scripts/setup.sh` (requir
 
 The first build may take several minutes while Docker downloads dependencies. Open the web address only after the services start. To inspect startup, run `docker compose --env-file .env -f infra/compose.yaml ps` and check the API's [readiness endpoint](http://127.0.0.1:8187/api/ready). A successful response is `{"status":"ready"}`. Start with Customer A, then try Maya and Staff using the table above.
 
-This is a local website on **your** computer. No public URL, private Jira access, Android SDK or access to the author's laptop is required to use it. Appium's device prerequisites apply only to its separate mobile test suite.
+The application runs locally on your computer. Docker supplies its runtime and database. Start with the [ten-minute walkthrough](docs/CLICK-GUIDE.md#ten-minute-walkthrough).
 
 ## A real-life walkthrough
 
@@ -74,7 +74,7 @@ The [detailed guide](docs/CLICK-GUIDE.md) explains every click, expected result 
 - Providers/staff add joining instructions and record completed/no-show outcomes after a session ends. Customer-authored descriptions, booking snapshots and history remain distinct.
 - Lists show five appointments, or ten notifications/exceptions/catalog records per page. Search and filters have cancellation guards against stale responses.
 
-This version serves one business. In-app updates are implemented; email/SMS, payments, video hosting and multi-business tenancy are separate future integrations. Jira tracks QA work in the owner’s QA Testing project; [KAN-4–KAN-6](docs/JIRA.md) record the verified defects and KAN-7 tracks owner acceptance.
+This version serves one business. In-app updates are implemented; email/SMS, payments, video hosting and multi-business tenancy are separate future integrations. [Defect reports](qa/defects/README.md) include reproduction steps, fixes and regression evidence. Three reports also have [Jira records](docs/JIRA.md).
 
 ## Run verification
 
@@ -88,7 +88,7 @@ npm run verify
 
 Linux: use `APPIUM_SKIP_CHROMEDRIVER_INSTALL=1 npm ci --ignore-scripts`; CI installs browser system dependencies with `npx playwright install --with-deps chromium firefox`.
 
-Verification builds/checks TypeScript and formatting, starts demo and isolated QA services, runs Ruff/pytest against PostgreSQL, the Postman CLI collection, Chromium/Firefox/Pixel 7 browser checks, SQL invariants and modest k6 smoke/read/contention tests. Failures exit nonzero. Device execution and the separately verified Jira workflow are explicitly recorded outside the automated command.
+Verification builds/checks TypeScript and formatting, starts demo and isolated QA services, runs Ruff/pytest against PostgreSQL, the Postman CLI collection, Chromium/Firefox/Pixel 7 browser checks, SQL invariants and modest k6 smoke/read/contention tests. Failures exit nonzero. The [verification record](docs/VERIFICATION.md) identifies the executed suites and evidence.
 
 Interactive demo: database **slotdesk**, web **5187**, API **8187**. Automated tests: **slotdesk_test**, web **5188**, API **8188**. PostgreSQL has no host port. QA records never appear in the interactive demo. Raw traces, credentials, backups and runtime environments stay ignored under `.local/`.
 
@@ -105,4 +105,4 @@ docker compose --env-file .env -f infra/compose.yaml --profile qa down
 
 If the app cannot connect, wait for Docker Desktop's engine and rerun start. If a date has no available times, try another duration/provider/date and check the provider's working hours and exceptions. Seed extends the candidate cache on startup without resetting your catalog or schedule. If you changed an account's password, use its new password; changing `.env` does not reset account hashes. Expired sessions require signing in again.
 
-Independent portfolio work informed by the [Nilerobot Junior QA Engineer advert](https://nilerobot.com/careers/junior-qa-engineer), with no employer affiliation. No native Android/iOS testing or ISTQB certification is claimed.
+An independent software development and QA portfolio project.

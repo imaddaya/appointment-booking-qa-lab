@@ -4,7 +4,7 @@ Use Node 24 and Docker Desktop. Dependencies are project-local; Python and Postg
 
 ## One command
 
-`npm run verify` runs every available non-device check. The PowerShell/bash wrappers are `./scripts/verify-local.ps1` and `bash scripts/verify-local.sh`. Readable output and a nonzero exit code signal failures; `.local/verification.json` records check status and pending device work and separately recorded external Jira evidence. A failed check stops the run. QA and demo identities/ports are fixed separately in Compose; pytest and SQL reject the demo database.
+`npm run verify` runs the configured web, API, database and performance checks. The PowerShell/bash wrappers are `./scripts/verify-local.ps1` and `bash scripts/verify-local.sh`. Readable output and a nonzero exit code signal failures; `.local/verification.json` records the tested revision, scope and check results. A failed check stops the run. QA and demo identities/ports are fixed separately in Compose; pytest and SQL reject the demo database.
 
 ## Individual commands
 
@@ -38,11 +38,11 @@ Playwright uses one worker and zero retries because the account-based scenarios 
 
 Failed traces/screenshots live in `.local/playwright-results`; use `npx playwright show-trace PATH_TO_TRACE`. Traces may include local credentials from login traffic: keep them local. Hosted CI uploads only sanitized check/k6 summaries, never `.env`, Postman runtime environments or traces.
 
-## Android Chrome / Appium
+## Optional Android Chrome automation
 
-Actual device execution is **blocked** on this laptop: Java exists, but no Android SDK/adb or ready device was found. Appium/UiAutomator2/WebdriverIO are project-local and the TypeScript suite was checked; this does not count as a device session. iOS is outside scope.
+The optional client uses project-local Appium, UiAutomator2 and WebdriverIO. It requires an Android SDK, a ready device or emulator, Android Chrome and a matching ChromeDriver. The client was type-checked; the published verification results cover browser emulation rather than a physical-device session.
 
-Before any large installation, choose either an existing Android phone with Chrome and USB debugging, or an Android emulator. SDK/platform tools and an emulator image need several GB; virtualization is required for an emulator. Nothing needs to be exposed publicly. When the owner is ready:
+Use an Android phone with Chrome and USB debugging, or an emulator with virtualization support. SDK/platform tools and an emulator image need several GB.
 
 1. Install/configure Android SDK platform tools and set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and PATH to its `platform-tools`. Confirm `adb devices` lists the chosen device as `device`, not unauthorized/offline. Set `ANDROID_UDID` if more than one is connected.
 2. Ensure Java, Android Chrome and a ChromeDriver executable with a matching major version are available. Set `CHROMEDRIVER_PATH` to that file. No automatic unreviewed ChromeDriver download is enabled.
@@ -65,6 +65,6 @@ Linux: `export APPIUM_HOME="$PWD/.appium"`; register with `npx appium driver ins
 
 k6 only accepts this project's QA API addresses. The read load uses 5 virtual users for 30 seconds over services, availability and the customer's list. The smoke version is 1 VU/3 seconds. The separate two-request contention experiment must record exactly one 201 and one expected 409; the pytest barrier test provides the stronger independent-connection race guarantee. Only the booking request's response callback treats 409 as expected, so nominal errors remain failures. The learning budgets (p95 <1 second, nominal failures <1%) catch obvious regressions on this local stack and do not imply production capacity. Setup uses the 21-day seed; teardown cancels the exact contended reservation.
 
-## Jira
+## Defect reports
 
-Real Jira issue creation, evidence updates and Done transitions are verified in QA Testing (KAN). [JIRA.md](JIRA.md) and [the defect records](../qa/defects/README.md) link KAN-4–KAN-6 and the fresh33 backend/9 browser regression results. KAN-7 is the separate owner walkthrough. The ordinary verify command does not call Jira; access to the owner’s workspace is not required to run local/CI checks. The CSV was retained as a portable fixture and was not imported during connector-based onboarding.
+The [Markdown defect reports](../qa/defects/README.md) include steps, fixes and regression evidence. [Jira records](JIRA.md) demonstrate issue creation and status transitions for three reports. Neither the application nor its verification command requires Jira access.

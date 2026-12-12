@@ -1,8 +1,20 @@
-# Test SlotDesk yourself · click-by-click
+# SlotDesk walkthrough
 
 Open **http://127.0.0.1:5187**. You do not need to download a CSV or import anything. This is the appointment project. The separate QA address, 5188, is used by automated tests.
 
 Use the generated demo password from the local `.env` file: copy the value after `DEMO_PASSWORD=`. All six demo accounts use it unless you have changed an account's password yourself. Keep it private. The sign-in screen also has Create a customer account for your own new account.
+
+## Ten-minute walkthrough
+
+Use the default demo accounts and note the booking reference as you go.
+
+1. **Customer A:** book a 60-minute Device setup session with Maya on a future date. Open its details and reload; the reference and description should remain.
+2. **Maya:** open the same reference and save joining instructions. Sign back in as A and check the update.
+3. **Customer B:** check the same date/provider. A's occupied interval should be unavailable, and A's private details should be absent.
+4. **Customer A:** reschedule to another available interval. The reference should stay the same. Open cancellation, dismiss it once, then confirm cancellation.
+5. **Staff:** find the reference and inspect its history. Open Services & providers and Availability to inspect service durations, working windows, breaks and exceptions.
+
+The sections below explain every step. Record an observed failure with its role, reference, exact steps, expected result, actual result and browser.
 
 ## First understand the business
 
@@ -135,6 +147,6 @@ Customers can move/cancel up to one hour before the start. After that deadline t
    - It also checks existing confirmed appointments before changing availability.
 8. If two people edit the same schedule, the second save reports an outdated version. **Reload saved hours** discards local edits and loads the saved version; then make and save the intended changes again.
 
-## What comes next
+## More scenarios
 
-Use the [28 saved scenarios](REAL-LIFE-SCENARIOS.md) for additional checks. Automated verification and actual results are in VERIFICATION.md. Jira onboarding is now recorded in [JIRA.md](JIRA.md). Open [KAN-7](https://imadeddindaya.atlassian.net/browse/KAN-7), move its status to In Progress when you start your walkthrough, and record the outcome before marking it Done. The booking app itself still runs without a Jira account.
+Use the [saved scenarios](REAL-LIFE-SCENARIOS.md) for additional checks. [Verification](VERIFICATION.md) records automated results; [defect reports](../qa/defects/README.md) show reproducible examples.
