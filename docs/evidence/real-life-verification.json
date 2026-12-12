@@ -1,0 +1,161 @@
+{
+  "fullLocalRun": {
+    "at": "2026-12-12T15:03:53.533Z",
+    "testedCommit": "eadb7d42f14c149309ac40cd5e18b4306620bb1e",
+    "dirty": true,
+    "node": "v24.21.0",
+    "platform": "win32",
+    "results": [
+      {
+        "name": "Frontend format",
+        "status": "passed"
+      },
+      {
+        "name": "Frontend TypeScript/build",
+        "status": "passed"
+      },
+      {
+        "name": "Start isolated demo and QA services",
+        "status": "passed"
+      },
+      {
+        "name": "Backend lint, format, PostgreSQL behavior tests",
+        "status": "passed"
+      },
+      {
+        "name": "Postman CLI against QA",
+        "status": "passed"
+      },
+      {
+        "name": "Playwright real web/API/database",
+        "status": "passed"
+      },
+      {
+        "name": "SQL invariants",
+        "status": "passed"
+      },
+      {
+        "name": "k6 smoke",
+        "status": "passed"
+      },
+      {
+        "name": "k6 read load",
+        "status": "passed"
+      },
+      {
+        "name": "k6 contention",
+        "status": "passed"
+      }
+    ],
+    "pending": [
+      "Appium Android device run",
+      "Jira import/retest"
+    ]
+  },
+  "workingTreeNote": "Application and QA source were committed at eadb7d4; documentation was being updated. Follow-up CSS navigation fix is committed at 0c19591, with 14 phone scenarios and 40 completed-layout checks passing. Screens were captured with that CSS fix in the working tree. Catalog status follow-up passed all three browser projects; see followupCatalog.source.",
+  "backendTests": 33,
+  "postman": {
+    "requests": 32,
+    "assertions": 35,
+    "failed": 0
+  },
+  "browser": {
+    "scenarios": 14,
+    "projects": 3,
+    "passed": 42,
+    "retries": 0
+  },
+  "followupPhone": {
+    "passed": 14,
+    "retries": 0
+  },
+  "responsive": {
+    "widths": [
+      320,
+      393,
+      768,
+      1024,
+      1440
+    ],
+    "views": 8,
+    "passed": 40,
+    "at": "2026-12-12T15:10:11.053Z"
+  },
+  "migration": {
+    "legacyAppointmentsPreserved": 2,
+    "demoAppointmentCount": 2,
+    "legacyDurationMinutes": 30,
+    "databaseReset": false,
+    "backupBytes": 18922,
+    "checkedAt": "2026-12-12T15:01:35.7854149Z"
+  },
+  "demoSmoke": {
+    "at": "2026-12-12T15:04:05.312Z",
+    "app": "http://127.0.0.1:5187",
+    "accounts": [
+      {
+        "account": "a",
+        "role": "customer",
+        "passed": true
+      },
+      {
+        "account": "b",
+        "role": "customer",
+        "passed": true
+      },
+      {
+        "account": "staff",
+        "role": "staff",
+        "passed": true
+      },
+      {
+        "account": "maya",
+        "role": "provider",
+        "passed": true
+      },
+      {
+        "account": "omar",
+        "role": "provider",
+        "passed": true
+      },
+      {
+        "account": "lina",
+        "role": "provider",
+        "passed": true
+      }
+    ],
+    "readOnly": true
+  },
+  "performance": {
+    "smoke": {
+      "requests": 26,
+      "p95ms": 235.43012425,
+      "unexpectedFailureRate": 0,
+      "checks": 1
+    },
+    "read": {
+      "requests": 569,
+      "p95ms": 483.13025540000007,
+      "unexpectedFailureRate": 0,
+      "checks": 1
+    },
+    "contention": {
+      "requests": 7,
+      "p95ms": 165.72546879999993,
+      "unexpectedFailureRate": 0,
+      "checks": 1,
+      "successes": 1,
+      "conflicts": 1
+    }
+  },
+  "pending": [
+    "Actual Appium Android SDK/device session",
+    "Jira account/import/retest deferred by owner"
+  ],
+  "followupCatalog": {
+    "passed": 3,
+    "retries": 0,
+    "source": "8c0b8ba9bd3f6caa32cd6eba5b75393e094b007a",
+    "coverage": "Archive/restore via active/archived filters, including multi-page catalog history, on Chromium Firefox and phone emulation"
+  }
+}

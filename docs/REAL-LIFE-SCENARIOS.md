@@ -8,7 +8,7 @@ These are product scenarios and acceptance checks, not claims that they have alr
 | S02 | B wants Maya during A's session | B sees only free times, never A's identity/description. A 10:00–11:00 session also blocks B's 10:30 start. B can choose Omar or a later time. |
 | S03 | A and B race | Both loaded a free interval. One confirmation wins; the other gets a helpful conflict, retains entered description/duration and chooses again. Database contains one reservation. |
 | S04 | A books two different providers simultaneously | The customer's second overlapping booking is rejected even though the provider is free; another non-overlapping time works. |
-| S05 | A changes plans | A chooses another eligible provider/time/duration. Successful save updates the same reference and releases the old interval; an occupied target preserves the original. |
+| S05 | A changes plans | A chooses another eligible provider/time/duration. Successful save updates the same reference and releases the old interval; an occupied target preserves the original. A provider transfer clears the previous joining instructions/link. |
 | S06 | A cancels; B takes the time | Early cancellation releases availability. B books it. A's cancelled record remains understandable; repeated cancellation does not break anything. |
 | S07 | A removes a future booking | A confirms that removal also cancels the reservation. It vanishes from A's list, releases availability, and remains in staff/provider history with an event. |
 | S08 | A removes old history | Removing a finished/cancelled record hides it only from A; business history/outcomes remain. B cannot remove A's record. |
@@ -29,7 +29,7 @@ These are product scenarios and acceptance checks, not claims that they have alr
 | S23 | Session finished or customer absent | Provider/staff records completed/no-show after the end. It appears in history and updates; premature/unauthorized outcome changes fail. |
 | S24 | Two people edit availability | Staff and Maya opened the same schedule version. One saves; the other's stale save is rejected rather than overwriting it. A new booking racing an hours edit is checked against committed availability. |
 | S25 | New customer joins | Customer registers, signs in and selects their local time zone. Their list starts empty. Registration cannot choose staff/provider privileges. |
-| S26 | Password and expired sessions | Incorrect current password cannot change credentials. Successful password change revokes sessions; sign-in with the new password works. Expired-session recovery preserves safe entered choices. |
+| S26 | Password and expired sessions | Incorrect current password cannot change credentials. Successful password change revokes sessions; sign-in with the new password works. Sign-in recovery works without reviving revoked tokens. |
 | S27 | Poor connection / stale responses | Loading and retry states are visible. Older availability/search responses cannot overwrite newer choices. Failed submit restores controls without creating duplicates. |
 | S28 | Staff follows up | Search by reference/customer/description and filter by provider/day/status; counts and pages match. Archived/hidden customer history is still traceable by authorized staff. |
 

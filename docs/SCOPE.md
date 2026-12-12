@@ -1,17 +1,20 @@
 # Scope and decisions
 
-Build SlotDesk as a compact fictional service-booking application and QA portfolio, independently from the existing support-ticket project. Requirement source: the owner's Appointment-Booking-QA-Lab brief and [target advert](https://nilerobot.com/careers/junior-qa-engineer).
+SlotDesk is one fictional support/design business's appointment workspace and QA portfolio, independent of the support-ticket project. The owner authorized the real-life expansion after the original QA-lab implementation.
 
-- Book predefined 30-minute service/provider slots; inspect, reschedule and cancel future confirmed appointments.
-- Separate customer and staff views; enforce identity and ownership in the API.
-- Store UTC instants; display Cairo times explicitly, including when a browser uses another timezone.
-- Enforce one active booking per slot with a PostgreSQL partial unique index; handle contention using transaction rollback and HTTP 409.
-- Keep the demo database separate from the automated QA database. Use synthetic accounts, generated local secrets and loopback-only application ports.
-- Implement and execute pytest/PostgreSQL, SQL invariants, Postman CLI, Playwright Chromium/Firefox/phone emulation and modest local k6 experiments.
-- Implement Appium Android Chrome checks and preflight. Do not install a substantial Android SDK/image without discussing storage/prerequisites. Actual device verification depends on an available SDK/device.
-- Provide manual cases, exploratory records, real defects and Jira-importable CSV. The owner explicitly deferred Jira until the application and QA work are finished.
-- Publish coherent Git milestones and a genuine PR; inspect actual hosted results. Do not edit the owner's profile or CV in this task.
+Current requirements are saved in [PRODUCT-SPEC.md](PRODUCT-SPEC.md), with 24 feature groups, role permissions and explicit policy limits. [REAL-LIFE-SCENARIOS.md](REAL-LIFE-SCENARIOS.md) contains 28 acceptance situations. [CLICK-GUIDE.md](CLICK-GUIDE.md) is the owner walkthrough; [VERIFICATION.md](VERIFICATION.md) records actual execution.
 
-Out of scope: real healthcare, payments, notifications, AI, OAuth, native Android/iOS applications, an ISTQB certificate, employer experience or simulated colleague reviews.
+- Customer registration, profile/time zone/password; own booking descriptions, allowed session lengths, review, persistence, rescheduling, cancellation and soft removal.
+- Individual providers: assigned bookings, contact details, joining instructions, weekly local hours, split windows, buffers, closed/custom date exceptions and post-session outcomes.
+- Staff: all business appointments, search/filters, assisted booking, moves/cancellations with reasons, service/catalog lifecycle and provider account/service assignment lifecycle.
+- UTC instants, selectable worldwide IANA zones and daylight saving checks; 60-minute lead/change deadlines and 90-day horizon.
+- PostgreSQL interval exclusions and transaction locks protect variable-duration reservations; schedule versions and reservation validation protect hours edits.
+- In-app updates, actor history and preserved service/provider snapshots; customer removal does not destroy the business record.
+- Separate demo and QA databases, local generated secrets, additive migrations and loopback web/API ports. No database truncation/reset to make tests pass.
+- Real PostgreSQL pytest, SQL, Postman CLI, browser/phone-emulation and modest local k6 checks; source-controlled scenarios and genuine defect evidence.
+- Appium Android Chrome implementation/preflight remains available. Actual Android verification depends on SDK/device access; phone viewport emulation is distinct.
+- Jira account/import/use is deferred until the owner likes the app. No owner's profile/CV edits are part of this expansion.
 
-Current topology: nginx/React on 5187 → FastAPI on internal 8000 (direct loopback 8187) → PostgreSQL database `slotdesk`. QA mirrors this on 5188/8188 with database `slotdesk_test`. Each service belongs to Compose project `slotdesk-qa-lab`; PostgreSQL is internal to its network.
+External delivery integrations (email/SMS, payments, video hosting, third-party calendars), a multi-business marketplace and native mobile apps are separate future scope. Jira is QA/issue tracking, not the appointment engine.
+
+Topology: React/nginx 5187 → FastAPI internal8000/direct8187 → PostgreSQL slotdesk. QA is 5188/8188 and slotdesk_test on the same project-only network. PostgreSQL has no host port.
