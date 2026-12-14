@@ -1,82 +1,69 @@
-# SlotDesk - Appointment Booking QA Lab
+# SlotDesk
 
-An appointment workspace and QA portfolio by Imadeddine Dayeh. Customers describe a problem and book a suitable session. Providers publish their working hours, manage time off and prepare for assigned appointments. Staff maintain services and providers, assist customers and coordinate the business schedule.
+A full-stack appointment workspace for customers, providers and staff. Customers book and manage sessions, providers publish working hours, and staff coordinate the schedule and service catalogue.
 
-React · TypeScript · Vite · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pytest · Postman CLI · Playwright · k6 · Docker Compose · GitHub Actions · Jira.
-
-![Running booking screen](docs/screenshots/desktop-booking.png)
-
-[Feature inventory and role permissions](docs/PRODUCT-SPEC.md) · [28 real-life scenarios](docs/REAL-LIFE-SCENARIOS.md) · [Step-by-step click guide](docs/CLICK-GUIDE.md) · [Observed verification](docs/VERIFICATION.md)
+**React · TypeScript · Vite · FastAPI · PostgreSQL · SQLAlchemy · Alembic · Docker Compose**
 
 ## Start locally
 
-### 1. Download this version
-
-Install **Git** and **Docker Desktop**, and start Docker Desktop with Linux containers. The application itself runs inside Docker; host **Node.js 24 and npm** are needed only for the QA commands below.
-
-In a new parent folder, run:
+Install Git and Docker Desktop, then start Docker Desktop with Linux containers. In PowerShell:
 
 ```powershell
 git clone https://github.com/imaddaya/appointment-booking-qa-lab.git
 cd appointment-booking-qa-lab
-```
-
-For an existing checkout, keep your `.env` and database volume. Setup preserves generated secrets and existing records.
-
-### 2. Start the application
-
-From the repository root in PowerShell:
-
-```powershell
 ./scripts/setup.ps1
 docker compose --env-file .env -f infra/compose.yaml up -d --build
 ```
 
-### 3. Sign in and try the roles
+Open **http://127.0.0.1:5187**. Copy the `DEMO_PASSWORD` value from your local `.env` into the sign-in form. Setup preserves existing secrets and accounts. On Linux/WSL, replace the setup command with `bash scripts/setup.sh` (requires OpenSSL).
 
-Open **[SlotDesk](http://127.0.0.1:5187)**. The sign-in screen has six demo accounts. Copy the value after `DEMO_PASSWORD=` from your local `.env` file into Password. Never upload that file. You can also create a customer account with your own password.
+| Role | Demo account | Main workflow |
+| --- | --- | --- |
+| Customer | `a@example.test`, `b@example.test` | Book and manage their own appointments |
+| Provider | `maya@example.test`, `omar@example.test`, `lina@example.test` | Set availability and manage assigned sessions |
+| Staff | `staff@example.test` | Coordinate appointments, services and providers |
 
-| Sign-in | What the role does |
-|---|---|
-| Customer A / `a@example.test` | Books and manages only their own appointments. |
-| Customer B / `b@example.test` | A separate customer, useful for checking privacy and occupied times. |
-| Maya / `maya@example.test` | Provider for Device setup; sets her hours and handles her assigned bookings. |
-| Omar / `omar@example.test` | Another Device setup provider with his own hours and bookings. |
-| Lina / `lina@example.test` | Design consultation provider. |
-| Staff / `staff@example.test` | Business-wide schedule, customer assistance, catalog and provider administration. |
+## Try it step by step
 
-Linux/WSL: use the same clone commands, then run `bash scripts/setup.sh` (requires OpenSSL), followed by the same Docker command. Docker supplies Python, PostgreSQL and the built frontend. Setup preserves existing secrets and accounts. Migrations preserve existing appointments; the seed does not overwrite edited services or working hours.
+This animated screen tour uses captured screens from the running demo. The full-size images below show the controls in detail.
 
-The first build may take several minutes while Docker downloads dependencies. Open the web address only after the services start. To inspect startup, run `docker compose --env-file .env -f infra/compose.yaml ps` and check the API's [readiness endpoint](http://127.0.0.1:8187/api/ready). A successful response is `{"status":"ready"}`. Start with Customer A, then try Maya and Staff using the table above.
+![SlotDesk booking and availability screen tour](docs/screenshots/walkthrough.gif)
 
-The application runs locally on your computer. Docker supplies its runtime and database. Start with the [ten-minute walkthrough](docs/CLICK-GUIDE.md#ten-minute-walkthrough).
+### 1. Choose a service and time
 
-## A real-life walkthrough
+Sign in as **Customer A**. Choose a service, provider, duration and date. Enter a short description and select an available time. The confirmation panel shows the provider, duration and display time zone.
 
-1. Sign in as **Customer A**. Choose Device setup, Maya and **60 minutes**. Write: “My laptop loses Wi-Fi every ten minutes. Please check the adapter and explain repair options.” Choose an available date/time.
-2. Click **Review appointment**. Check the full start/end, duration, provider, description and time zone. Click **Confirm booking** to reserve it. Expect a reference and the appointment in My appointments.
-3. Open **Appointment details**. The description is prominent; joining instructions and history are here. UTC timestamps are available under a separate technical disclosure.
-4. Sign out and sign in as **Maya**. My schedule contains her assigned booking. In its details, add joining instructions. **Availability** manages her weekly windows, lunch breaks, buffers and date exceptions.
-5. As **Customer B**, inspect the same provider/date. A's reserved interval is unavailable, including overlapping start times. B cannot see A's details. Omar may have a free time instead.
-6. As **Staff**, inspect all business appointments, book for an existing customer, or move/cancel with a reason. Services & providers creates and edits offerings and provider accounts. New providers need working hours before anyone can book.
-7. As A, read **Updates**, reschedule, cancel or **Delete appointment**. Deletion hides it from A and cancels an eligible future reservation; staff retain the history. Change the display time zone in **Account** without moving the actual appointment.
+![Customer choosing a service, provider and available time](docs/screenshots/desktop-booking.png)
 
-The [detailed guide](docs/CLICK-GUIDE.md) explains every click, expected result and reason, including the provider's first-time setup.
+### 2. Review and confirm
 
-## Booking rules
+Click **Review appointment**, check the session details, then **Confirm booking**. Open **My appointments** to view the reference, joining instructions and history. Use the appointment controls to reschedule or cancel an eligible future booking.
 
-- Service-approved durations: **15–120 minutes**, in 15-minute steps. Initial services offer 30/60 or 30/45/60 minutes.
-- Book **1 hour to 90 days ahead**. Customer rescheduling/cancellation closes one hour before the start. Staff/providers can cancel nearer a future start with a reason.
-- Provider-local weekly hours, up to four windows/day; empty days are closed. Dated closed/custom exceptions override weekly hours. Buffers are 0–60 minutes.
-- Provider, customer and buffer overlap checks run inside transactions. PostgreSQL's GiST exclusion constraint protects confirmed provider intervals even when their start times differ.
-- Availability edits cannot strand confirmed appointments. Schedule versions prevent one editor silently overwriting another.
-- Users select an IANA display time zone. Provider working zones are separate. UTC instants stay fixed across viewing-zone and daylight saving changes.
-- Providers/staff add joining instructions and record completed/no-show outcomes after a session ends. Customer-authored descriptions, booking snapshots and history remain distinct.
-- Lists show five appointments, or ten notifications/exceptions/catalog records per page. Search and filters have cancellation guards against stale responses.
+### 3. Set working hours
 
-This version serves one business. In-app updates are implemented; email/SMS, payments, video hosting and multi-business tenancy are separate future integrations. [Defect reports](qa/defects/README.md) include reproduction steps, fixes and regression evidence. Three reports also have [Jira records](docs/JIRA.md).
+Sign in as a provider to manage their availability, or as **Staff** to choose a provider. Open **Availability** to set weekly windows, breaks, buffers and dated exceptions, then save the working hours.
 
-## Run verification
+![Weekly working hours and date exceptions](docs/screenshots/desktop-availability.png)
+
+### 4. Coordinate the business
+
+As **Staff**, open **Services & providers** to maintain offerings and provider accounts. New providers need working hours before customers can reserve their time. Use the staff schedule to inspect or manage appointments.
+
+[Full click guide](docs/CLICK-GUIDE.md) · [Role permissions](docs/PRODUCT-SPEC.md) · [Example scenarios](docs/REAL-LIFE-SCENARIOS.md)
+
+## Scheduling and data
+
+- Service-approved durations from 15 to 120 minutes in 15-minute steps.
+- Bookings from one hour to 90 days ahead, with transactional overlap checks and a PostgreSQL exclusion constraint.
+- Provider-local working hours with IANA time zones; appointment instants are stored in UTC.
+- Atomic rescheduling, joining instructions, completed/no-show outcomes, in-app updates and appointment history.
+- Customer, provider and staff permissions enforced by the API.
+
+The demo serves one business. Interactive data uses database `slotdesk`, web port `5187` and API port `8187`; automated QA uses a separate `slotdesk_test` database and ports `5188`/`8188`.
+
+## Verify the application
+
+Host Node.js 24 and npm are needed for these commands:
 
 ```powershell
 $env:APPIUM_SKIP_CHROMEDRIVER_INSTALL='1'
@@ -86,23 +73,16 @@ npx playwright install chromium firefox
 npm run verify
 ```
 
-Linux: use `APPIUM_SKIP_CHROMEDRIVER_INSTALL=1 npm ci --ignore-scripts`; CI installs browser system dependencies with `npx playwright install --with-deps chromium firefox`.
+Linux: prefix the root install with `APPIUM_SKIP_CHROMEDRIVER_INSTALL=1`. The verification command checks formatting, TypeScript, Python/API tests, PostgreSQL invariants, Postman requests, Playwright browser flows and k6 scenarios.
 
-Verification builds/checks TypeScript and formatting, starts demo and isolated QA services, runs Ruff/pytest against PostgreSQL, the Postman CLI collection, Chromium/Firefox/Pixel 7 browser checks, SQL invariants and modest k6 smoke/read/contention tests. Failures exit nonzero. The [verification record](docs/VERIFICATION.md) identifies the executed suites and evidence.
+[Testing commands](docs/TESTING.md) · [Verification record](docs/VERIFICATION.md) · [Defect reports and regression evidence](qa/defects/README.md) · [API guide](docs/API.md)
 
-Interactive demo: database **slotdesk**, web **5187**, API **8187**. Automated tests: **slotdesk_test**, web **5188**, API **8188**. PostgreSQL has no host port. QA records never appear in the interactive demo. Raw traces, credentials, backups and runtime environments stay ignored under `.local/`.
-
-[Testing commands](docs/TESTING.md) · [API guide](docs/API.md) · [Local OpenAPI](http://127.0.0.1:8187/docs) · [Postman collection](qa/api/postman/slotdesk.postman_collection.json) · [Defect evidence](qa/defects/README.md)
-
-## Troubleshooting and stopping
+## Stop or inspect
 
 ```powershell
 docker compose --env-file .env -f infra/compose.yaml ps
 docker compose --env-file .env -f infra/compose.yaml logs --tail 40 api migrate
-# Stop this project and preserve its data volume:
 docker compose --env-file .env -f infra/compose.yaml --profile qa down
 ```
 
-If the app cannot connect, wait for Docker Desktop's engine and rerun start. If a date has no available times, try another duration/provider/date and check the provider's working hours and exceptions. Seed extends the candidate cache on startup without resetting your catalog or schedule. If you changed an account's password, use its new password; changing `.env` does not reset account hashes. Expired sessions require signing in again.
-
-An independent software development and QA portfolio project.
+Stopping this way preserves the data volume. API readiness: http://127.0.0.1:8187/api/ready. Interactive API documentation: http://127.0.0.1:8187/docs.
