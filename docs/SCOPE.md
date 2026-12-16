@@ -2,7 +2,7 @@
 
 SlotDesk is one fictional support/design business's appointment workspace and QA portfolio, independent of the support-ticket project. The owner authorized the real-life expansion after the original QA-lab implementation.
 
-Current requirements are saved in [PRODUCT-SPEC.md](PRODUCT-SPEC.md), with 24 feature groups, role permissions and explicit policy limits. [REAL-LIFE-SCENARIOS.md](REAL-LIFE-SCENARIOS.md) contains 28 acceptance situations. [CLICK-GUIDE.md](CLICK-GUIDE.md) is the owner walkthrough; [VERIFICATION.md](VERIFICATION.md) records actual execution.
+Current requirements are saved in [PRODUCT-SPEC.md](PRODUCT-SPEC.md), with 24 feature groups, role permissions and explicit policy limits. [Feature test coverage](SCENARIO-COVERAGE.md) maps the implemented behavior to automated checks. [CLICK-GUIDE.md](CLICK-GUIDE.md) is the owner walkthrough; [VERIFICATION.md](VERIFICATION.md) records actual execution.
 
 - Customer registration, profile/time zone/password; own booking descriptions, allowed session lengths, review, persistence, rescheduling, cancellation and soft removal.
 - Individual providers: assigned bookings, contact details, joining instructions, weekly local hours, split windows, buffers, closed/custom date exceptions and post-session outcomes.

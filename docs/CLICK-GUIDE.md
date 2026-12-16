@@ -147,6 +147,6 @@ Customers can move/cancel up to one hour before the start. After that deadline t
    - It also checks existing confirmed appointments before changing availability.
 8. If two people edit the same schedule, the second save reports an outdated version. **Reload saved hours** discards local edits and loads the saved version; then make and save the intended changes again.
 
-## More scenarios
+## Further checks
 
-Use the [saved scenarios](REAL-LIFE-SCENARIOS.md) for additional checks. [Verification](VERIFICATION.md) records automated results; [defect reports](../qa/defects/README.md) show reproducible examples.
+Use the [testing guide](TESTING.md) for additional checks. [Verification](VERIFICATION.md) records automated results; [defect reports](../qa/defects/README.md) show reproducible examples.

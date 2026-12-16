@@ -49,7 +49,7 @@ Sign in as a provider to manage their availability, or as **Staff** to choose a 
 
 As **Staff**, open **Services & providers** to maintain offerings and provider accounts. New providers need working hours before customers can reserve their time. Use the staff schedule to inspect or manage appointments.
 
-[Full click guide](docs/CLICK-GUIDE.md) · [Role permissions](docs/PRODUCT-SPEC.md) · [Example scenarios](docs/REAL-LIFE-SCENARIOS.md)
+[Full click guide](docs/CLICK-GUIDE.md) · [Role permissions](docs/PRODUCT-SPEC.md)
 
 ## Scheduling and data
 
