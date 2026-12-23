@@ -86,3 +86,18 @@ docker compose --env-file .env -f infra/compose.yaml --profile qa down
 ```
 
 Stopping this way preserves the data volume. API readiness: http://127.0.0.1:8187/api/ready. Interactive API documentation: http://127.0.0.1:8187/docs.
+
+
+## Waitlist and cancellation offers
+
+Customers can open **Waitlist & offers**, choose a service/provider and join a reserved time. The queue keeps the order of entry. Cancellation or rescheduling releases the original time and gives the earliest eligible customer a 30-minute in-app offer (ending no later than 60 minutes before the session). Accept books the session; Decline or expiry passes the time to the next eligible entry. Refresh offers to check updates. No email or external notification is sent.
+
+Active offers reserve the provider interval, including its buffer, from normal booking/rescheduling. The same customer cannot join the same active queue twice. Provider/customer row locks and the existing unique confirmed-slot constraint serialize competing accepts and bookings. Retrying an accepted offer returns the same appointment. Staff/provider permissions and existing appointment history are retained.
+
+Offers advance during cancellation/rescheduling, waitlist refresh, normal booking attempts, or leaving a queue. This local demo has no always-on notification worker. An expired offer cannot be accepted; a client should refresh before trying again. Customers whose own bookings conflict are skipped when offers are allocated.
+
+![An actual cancellation offer in the customer workspace](docs/screenshots/waitlist/offered-slot.png)
+
+[Watch join, offer and acceptance](docs/screenshots/waitlist/waitlist-offer.webm)
+
+Apply the additive Alembic migration with the existing setup/migrate workflow. Native UI development may set `API_URL` to a dedicated backend address; the existing default remains available. See [upgrade verification](docs/VERIFICATION-UPGRADES.md) for the actual test commands and boundaries.

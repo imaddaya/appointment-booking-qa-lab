@@ -16,6 +16,7 @@ from sqlalchemy import delete, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from . import db, schemas as s
+from .waitlist import advance, guard, install
 from .scheduling import (
     HORIZON,
     LEAD,
@@ -703,6 +704,23 @@ def slots(
                 )
             )
         )
+        for offer, held_slot in session.execute(
+            select(db.WaitlistEntry, db.Slot)
+            .join(db.Slot)
+            .where(
+                db.Slot.provider_id == p.id,
+                db.WaitlistEntry.status == "offered",
+                db.WaitlistEntry.offered_until > db.now(),
+                db.Slot.starts_at < end + timedelta(minutes=180),
+            )
+        ):
+            reserved.append(
+                SimpleNamespace(
+                    starts_at=held_slot.starts_at,
+                    blocks_until=held_slot.starts_at
+                    + timedelta(minutes=offer.duration_minutes + p.buffer_minutes),
+                )
+            )
         customer_busy = (
             list(
                 session.scalars(
@@ -779,6 +797,7 @@ def book(body: s.Booking, user: Auth):
             if not slot:
                 raise HTTPException(404, "Slot not found")
             p = locked(session, db.Provider, slot.provider_id)
+            guard(session, p.id)
             duration = duration_for(service, body.duration_minutes)
             end, blocked = validate_interval(session, p, service, slot.starts_at, duration, customer.id)
             a = db.Appointment(
@@ -923,11 +942,13 @@ def reschedule(appointment_id: int, body: s.Reschedule, user: Auth):
             operator_reason(user, body.reason)
             service = session.get(db.Service, a.service_id)
             p = session.get(db.Provider, target.provider_id)
+            guard(session, p.id)
             duration = duration_for(service, body.duration_minutes, a)
             end, blocked = validate_interval(
                 session, p, service, target.starts_at, duration, a.customer_id, a.id
             )
             old_provider = session.get(db.Provider, a.provider_id)
+            old_provider_id = a.provider_id
             transferred = a.provider_id != p.id
             if transferred:
                 a.joining_instructions = ""
@@ -940,6 +961,8 @@ def reschedule(appointment_id: int, body: s.Reschedule, user: Auth):
             a.blocks_until = blocked
             a.duration_minutes = duration
             a.buffer_minutes = p.buffer_minutes
+            session.flush()
+            advance(session, old_provider_id)
             event(
                 session,
                 a,
@@ -966,6 +989,8 @@ def cancel(appointment_id: int, user: Auth, body: s.Reason | None = None):
         operator_reason(user, reason)
         a.status = "cancelled"
         a.cancel_reason = reason
+        session.flush()
+        advance(session, a.provider_id)
         event(session, a, user, "cancelled", "Cancelled." + (" Reason: " + reason if reason else ""))
         return appointment_data(session, a, user)
 
@@ -987,6 +1012,8 @@ def remove_booking(appointment_id: int, user: Auth):
             change_eligible(a, user)
             a.status = "cancelled"
             a.cancel_reason = "Cancelled when removed by the customer."
+            session.flush()
+            advance(session, a.provider_id)
             event(session, a, user, "cancelled", a.cancel_reason)
         a.customer_hidden = True
         event(
@@ -1099,3 +1126,6 @@ def read_notifications(user: Auth):
             .where(db.Notification.user_id == user.id, db.Notification.read_at.is_(None))
             .values(read_at=db.now())
         )
+
+
+install(app, Auth, locked, event, appointment_data)

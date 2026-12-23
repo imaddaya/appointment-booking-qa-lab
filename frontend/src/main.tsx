@@ -15,6 +15,7 @@ import {
   dt,
   ErrorBox,
 } from "./core";
+import { Waitlist } from "./Waitlist";
 import { Booking } from "./Booking";
 import { Appointments } from "./Appointments";
 import { Availability } from "./Availability";
@@ -335,6 +336,7 @@ function Workspace({ api }: { api: Api }) {
     setTick((x) => x + 1);
   };
   const names: Record<string, string> = {
+    waitlist: "Your next opening.",
     book: editing ? "Let’s find a better time." : "Book your next appointment.",
     appointments:
       u.role === "staff" ? "Your team’s schedule." : "Your appointments.",
@@ -371,6 +373,7 @@ function Workspace({ api }: { api: Api }) {
             ? [
                 ["book", "Book an appointment"],
                 ["appointments", "My appointments"],
+                ["waitlist", "Waitlist & offers"],
               ]
             : [
                 [
@@ -419,6 +422,14 @@ function Workspace({ api }: { api: Api }) {
             setEditing(null);
             setTab("appointments");
           }}
+        />
+      )}
+      {current === "waitlist" && u.role === "customer" && (
+        <Waitlist
+          api={api}
+          user={u}
+          services={services.data}
+          providers={providers.data}
         />
       )}
       {current === "appointments" && (

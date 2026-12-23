@@ -87,7 +87,9 @@ def duration_for(service, selected, existing=None):
     return duration
 
 
-def validate_interval(session, provider, service, start, duration, customer_id, exclude=None):
+def validate_interval(
+    session, provider, service, start, duration, customer_id, exclude=None, waitlist_id=None
+):
     if not provider.active:
         raise HTTPException(422, "This provider is not accepting new bookings")
     if not session.get(db.ProviderService, (provider.id, service.id)):
@@ -131,6 +133,22 @@ def validate_interval(session, provider, service, start, duration, customer_id, 
         raise HTTPException(
             409, "You already have an appointment during that time. Choose a non-overlapping time."
         )
+    offer = session.scalar(
+        select(db.WaitlistEntry.id)
+        .join(db.Slot, db.WaitlistEntry.slot_id == db.Slot.id)
+        .where(
+            db.Slot.provider_id == provider.id,
+            db.WaitlistEntry.status == "offered",
+            db.WaitlistEntry.offered_until > db.now(),
+            db.WaitlistEntry.id != (waitlist_id or -1),
+            db.Slot.starts_at < blocked,
+            db.Slot.starts_at
+            + (db.WaitlistEntry.duration_minutes + provider.buffer_minutes) * text("interval '1 minute'")
+            > start,
+        )
+    )
+    if offer:
+        raise HTTPException(409, "This time is reserved for a waitlist offer")
     return end, blocked
 
 

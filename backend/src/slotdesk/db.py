@@ -154,3 +154,25 @@ class Notification(Base):
     message: Mapped[str]
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: now())
+
+
+class WaitlistEntry(Base):
+    __tablename__ = "waitlist_entries"
+    __table_args__ = (
+        Index(
+            "uq_active_waitlist",
+            "customer_id",
+            "slot_id",
+            unique=True,
+            postgresql_where=text("status IN ('waiting','offered')"),
+        ),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    service_id: Mapped[int] = mapped_column(ForeignKey("services.id", ondelete="CASCADE"))
+    slot_id: Mapped[int] = mapped_column(ForeignKey("slots.id", ondelete="CASCADE"), index=True)
+    duration_minutes: Mapped[int]
+    status: Mapped[str] = mapped_column(String(15), default="waiting")
+    offered_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
