@@ -8,3 +8,5 @@
 - Desktop screenshot reviewed and the actual short recording retained. Existing broader web/mobile/Firefox suites were not rerun for this upgrade; their historical results are not new evidence.
 
 The browser script uses the dedicated seeded synthetic accounts (`a@example.test` / `b@example.test`) and `DEMO_PASSWORD`; never point it at valued booking data. API/UI URLs are configurable. Offer expiry is enforced at acceptance; queue advancement happens on the documented application interactions, not an external delivery job. Offers can become ineligible after provider hours/service edits; acceptance revalidates current availability and does not overbook.
+
+Service-change regressions: 4 waitlist tests passed, including archived-service and removed-duration offers being rejected at acceptance and cancelled on queue refresh. The complete PostgreSQL regression suite passed: **37 tests**.

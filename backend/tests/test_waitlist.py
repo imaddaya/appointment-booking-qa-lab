@@ -1,3 +1,4 @@
+import pytest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from sqlalchemy import select
@@ -59,4 +60,29 @@ def test_expired_offer_advances_and_noncustomers_rejected(data):
                 )
             )
             == 1
+        )
+
+
+
+@pytest.mark.parametrize("change", ["archive", "duration"])
+def test_offer_revalidates_service_and_releases_invalid_hold(data, change):
+    c, h = data["client"], data["headers"]
+    body = {"service_id": data["service"].id, "slot_id": data["slots"][4].id, "duration_minutes": 30}
+    booking = c.post("/api/appointments", headers=h[0], json=body).json()
+    offer = c.post("/api/waitlist", headers=h[1], json=body).json()
+    c.post(f"/api/appointments/{booking['id']}/cancel", headers=h[0])
+    assert c.get("/api/waitlist", headers=h[1]).json()[0]["status"] == "offered"
+    with db.Session.begin() as session:
+        service = session.get(db.Service, data["service"].id)
+        if change == "archive":
+            service.active = False
+        else:
+            service.allowed_durations = [60]
+    assert c.post(f"/api/waitlist/{offer['id']}/accept", headers=h[1]).status_code == 422
+    assert c.get("/api/waitlist", headers=h[1]).json()[0]["status"] == "cancelled"
+    with db.Session() as session:
+        assert not session.scalar(
+            select(db.Appointment.id).where(
+                db.Appointment.slot_id == body["slot_id"], db.Appointment.status == "confirmed"
+            )
         )

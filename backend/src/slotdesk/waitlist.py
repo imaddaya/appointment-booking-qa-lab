@@ -19,6 +19,11 @@ def advance(session, provider_id):
     )
     for row in rows:
         slot = session.get(db.Slot, row.slot_id)
+        service = session.get(db.Service, row.service_id)
+        provider = session.get(db.Provider, provider_id)
+        if not service.active or not provider.active or row.duration_minutes not in service.allowed_durations:
+            row.status = "cancelled"
+            continue
         if slot.starts_at < db.now() + LEAD or (row.status == "offered" and row.offered_until <= db.now()):
             row.status = "expired"
     session.flush()
@@ -188,6 +193,9 @@ def install(app, Auth, locked, event, appointment_data):
                 return appointment_data(session, session.get(db.Appointment, row.appointment_id), user)
             if row.status != "offered" or row.offered_until <= db.now():
                 raise HTTPException(409, "This offer is no longer available; refresh your waitlist")
+            if not service.active:
+                raise HTTPException(422, "This service is archived; refresh your waitlist")
+            duration_for(service, row.duration_minutes)
             end, blocked = validate_interval(
                 session, provider, service, slot.starts_at, row.duration_minutes, user.id, waitlist_id=row.id
             )

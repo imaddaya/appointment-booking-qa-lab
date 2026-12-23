@@ -101,3 +101,5 @@ Offers advance during cancellation/rescheduling, waitlist refresh, normal bookin
 [Watch join, offer and acceptance](docs/screenshots/waitlist/waitlist-offer.webm)
 
 Apply the additive Alembic migration with the existing setup/migrate workflow. Native UI development may set `API_URL` to a dedicated backend address; the existing default remains available. See [upgrade verification](docs/VERIFICATION-UPGRADES.md) for the actual test commands and boundaries.
+
+Review follow-up: acceptance rechecks that the service is active and the offered duration is still allowed. Queue advancement cancels invalid waiting/offered entries and releases their holds.
