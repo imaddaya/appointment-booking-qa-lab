@@ -1,5 +1,6 @@
 import { chromium, expect, request } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 const origin = process.env.WEB_URL || "http://127.0.0.1:3112";
 const api = process.env.API_URL || "http://127.0.0.1:5112";
 const password = process.env.DEMO_PASSWORD || "UpgradeDemo123!";
@@ -15,7 +16,21 @@ const available = await (
     { headers },
   )
 ).json();
-const selected = available[0];
+const secondAuth = await client.post("/api/session", {
+  data: { email: "b@example.test", password },
+});
+expect(secondAuth.ok()).toBeTruthy();
+const secondHeaders = {
+  Authorization: "Bearer " + (await secondAuth.json()).token,
+};
+const secondAvailable = await (
+  await client.get(
+    "/api/slots?provider_id=1&service_id=1&duration_minutes=30",
+    { headers: secondHeaders },
+  )
+).json();
+const eligible = new Set(secondAvailable.map((slot) => slot.id));
+const selected = available.find((slot) => eligible.has(slot.id));
 expect(selected).toBeTruthy();
 const booked = await client.post("/api/appointments", {
   headers,
@@ -28,7 +43,9 @@ const booked = await client.post("/api/appointments", {
 });
 expect(booked.status()).toBe(201);
 const appointment = await booked.json();
-const out = "../docs/screenshots/waitlist";
+const out = fileURLToPath(
+  new URL("../../docs/screenshots/waitlist", import.meta.url),
+);
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({
@@ -69,6 +86,17 @@ try {
     page.getByRole("button", { name: "Accept offer", exact: true }),
   ).toBeVisible();
   await page.screenshot({ path: out + "/offered-slot.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: out + "/offered-slot-mobile.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1280, height: 1000 });
   await page.getByRole("button", { name: "Accept offer", exact: true }).click();
   await expect(
     page.getByText("Offer accepted. Your appointment is in My appointments."),

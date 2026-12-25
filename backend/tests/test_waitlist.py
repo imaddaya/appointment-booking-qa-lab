@@ -63,7 +63,6 @@ def test_expired_offer_advances_and_noncustomers_rejected(data):
         )
 
 
-
 @pytest.mark.parametrize("change", ["archive", "duration"])
 def test_offer_revalidates_service_and_releases_invalid_hold(data, change):
     c, h = data["client"], data["headers"]

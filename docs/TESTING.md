@@ -1,6 +1,6 @@
 # Reproduce the checks
 
-Use Node 24 and Docker Desktop. Dependencies are project-local; Python and PostgreSQL run in pinned containers. Start from the repository root. `npm ci --ignore-scripts`, `npm --prefix frontend ci` and `npx playwright install chromium firefox` prepare local QA. Linux runners also need `--with-deps` for browser installation.
+Use Node 24.22.1 or newer within 24.x and Docker Desktop. Dependencies are project-local; Python and PostgreSQL run in pinned containers. Start from the repository root. `npm ci --ignore-scripts`, `npm --prefix frontend ci` and `npx playwright install chromium firefox` prepare local QA. Linux runners also need `--with-deps` for browser installation.
 
 ## One command
 

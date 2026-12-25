@@ -7,6 +7,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     String,
+    Text,
     UniqueConstraint,
     create_engine,
     text,
@@ -25,7 +26,7 @@ def now():
 
 
 class Base(DeclarativeBase):
-    pass
+    type_annotation_map = {str: Text}
 
 
 class User(Base):
@@ -123,7 +124,7 @@ class Appointment(Base):
     buffer_minutes: Mapped[int] = mapped_column(default=0)
     service_name: Mapped[str] = mapped_column(default="")
     provider_name: Mapped[str] = mapped_column(default="")
-    delivery_mode: Mapped[str] = mapped_column(default="remote")
+    delivery_mode: Mapped[str] = mapped_column(String(20), default="remote")
     location: Mapped[str] = mapped_column(default="")
     description: Mapped[str] = mapped_column(default="")
     joining_instructions: Mapped[str] = mapped_column(default="")

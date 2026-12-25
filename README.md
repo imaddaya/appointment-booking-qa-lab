@@ -17,11 +17,11 @@ docker compose --env-file .env -f infra/compose.yaml up -d --build
 
 Open **http://127.0.0.1:5187**. Copy the `DEMO_PASSWORD` value from your local `.env` into the sign-in form. Setup preserves existing secrets and accounts. On Linux/WSL, replace the setup command with `bash scripts/setup.sh` (requires OpenSSL).
 
-| Role | Demo account | Main workflow |
-| --- | --- | --- |
-| Customer | `a@example.test`, `b@example.test` | Book and manage their own appointments |
-| Provider | `maya@example.test`, `omar@example.test`, `lina@example.test` | Set availability and manage assigned sessions |
-| Staff | `staff@example.test` | Coordinate appointments, services and providers |
+| Role     | Demo account                                                  | Main workflow                                   |
+| -------- | ------------------------------------------------------------- | ----------------------------------------------- |
+| Customer | `a@example.test`, `b@example.test`                            | Book and manage their own appointments          |
+| Provider | `maya@example.test`, `omar@example.test`, `lina@example.test` | Set availability and manage assigned sessions   |
+| Staff    | `staff@example.test`                                          | Coordinate appointments, services and providers |
 
 ## Try it step by step
 
@@ -63,7 +63,7 @@ The demo serves one business. Interactive data uses database `slotdesk`, web por
 
 ## Verify the application
 
-Host Node.js 24 and npm are needed for these commands:
+Host Node.js 24.22.1 or newer within 24.x and npm are needed for these commands:
 
 ```powershell
 $env:APPIUM_SKIP_CHROMEDRIVER_INSTALL='1'
@@ -87,7 +87,6 @@ docker compose --env-file .env -f infra/compose.yaml --profile qa down
 
 Stopping this way preserves the data volume. API readiness: http://127.0.0.1:8187/api/ready. Interactive API documentation: http://127.0.0.1:8187/docs.
 
-
 ## Waitlist and cancellation offers
 
 Customers can open **Waitlist & offers**, choose a service/provider and join a reserved time. The queue keeps the order of entry. Cancellation or rescheduling releases the original time and gives the earliest eligible customer a 30-minute in-app offer (ending no later than 60 minutes before the session). Accept books the session; Decline or expiry passes the time to the next eligible entry. Refresh offers to check updates. No email or external notification is sent.
@@ -103,3 +102,5 @@ Offers advance during cancellation/rescheduling, waitlist refresh, normal bookin
 Apply the additive Alembic migration with the existing setup/migrate workflow. Native UI development may set `API_URL` to a dedicated backend address; the existing default remains available. See [upgrade verification](docs/VERIFICATION-UPGRADES.md) for the actual test commands and boundaries.
 
 Review follow-up: acceptance rechecks that the service is active and the offered duration is still allowed. Queue advancement cancels invalid waiting/offered entries and releases their holds.
+
+The Android QA tooling currently has known development-dependency advisories; see [dependency scope and release checks](docs/VERIFICATION-UPGRADES.md#release-verification--25-december-2026). These tools are separate from the served application. Real-device verification remains separate from browser emulation.

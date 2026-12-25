@@ -17,6 +17,8 @@ if (typeof process.getuid === "function") {
   process.env.SLOTDESK_GID = String(process.getgid());
 }
 const compose = ["compose", "--env-file", ".env", "-f", "infra/compose.yaml"];
+if (process.env.SLOTDESK_COMPOSE_OVERRIDE)
+  compose.push("-f", process.env.SLOTDESK_COMPOSE_OVERRIDE);
 const results = [];
 const testedCommit = spawnSync("git", ["rev-parse", "HEAD"], {
   encoding: "utf8",
@@ -26,11 +28,11 @@ const dirty = Boolean(
     encoding: "utf8",
   }).stdout.trim(),
 );
-function run(name, command, args, validate = () => {}) {
+function run(name, command, args, validate = () => {}, extraEnv = {}) {
   console.log("\n" + name);
   const r = spawnSync(command, args, {
     cwd: root,
-    env: process.env,
+    env: { ...process.env, ...extraEnv },
     stdio: "inherit",
   });
   let validationError;
@@ -74,6 +76,9 @@ function run(name, command, args, validate = () => {}) {
 }
 const npmCli = process.env.npm_execpath;
 if (!npmCli) throw Error("Run npm run verify so the local npm CLI is selected");
+run("QA dependency compatibility", process.execPath, [
+  "qa/mobile/tooling-smoke.mjs",
+]);
 run("Frontend format", process.execPath, [
   npmCli,
   "--prefix",
@@ -121,7 +126,7 @@ run("Backend lint, format, PostgreSQL behavior tests", "docker", [
   "qa-api",
   "sh",
   "-c",
-  "ruff check src tests migrations && ruff format --check src tests migrations && pytest -q",
+  "ruff check src tests migrations && ruff format --check src tests migrations && alembic check && pytest -q",
 ]);
 run("Postman CLI against QA", process.execPath, ["scripts/postman.mjs"]);
 run("Playwright real web/API/database", process.execPath, [
@@ -130,6 +135,13 @@ run("Playwright real web/API/database", process.execPath, [
   "-c",
   "qa/web/playwright.config.ts",
 ]);
+run(
+  "Waitlist real reservation, offer, acceptance and mobile layout",
+  process.execPath,
+  ["frontend/scripts/verify-waitlist.mjs"],
+  undefined,
+  { WEB_URL: "http://127.0.0.1:5188", API_URL: "http://127.0.0.1:8188" },
+);
 const sql = spawnSync(
   "docker",
   [
